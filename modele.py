@@ -71,29 +71,29 @@ class Carte:
         self.jetons.add(jeton)
         return True
 
-def  retirer_jeton(self, jeton: Jeton) -> bool:
-    """_summary_
+    def  retirer_jeton(self, jeton: Jeton) -> bool:
+        """_summary_
 
-    Args:
-        jeton (Jeton): Couleur du jeton
+        Args:
+            jeton (Jeton): Couleur du jeton
 
-    Returns:
-        bool: True si le jeton a ete retire, False si le jeton n`est pas sur la carte
+        Returns:
+            bool: True si le jeton a ete retire, False si le jeton n`est pas sur la carte
 
-    >>> carte = Carte("rouge", "chat")
-    >>> carte.ajoute_jetons("vert")
-    True
-    >>> carte.retirer_geton("vert")
-    True
-    >>> carte.retirer_geton("vert")
-    False
-    """
+        >>> carte = Carte("rouge", "chat")
+        >>> carte.ajouter_jetons("vert")
+        True
+        >>> carte.retirer_jeton("vert")
+        True
+        >>> carte.retirer_jeton("vert")
+        False
+        """
 
-    if jeton not in self.jeton:
-        return False
+        if jeton not in self.jetons:
+            return False
 
-    self.jetons.remove(jeton)
-    return True
+        self.jetons.remove(jeton)
+        return True
 
 # ===================================================================================================================================================================
 # FONCTIONS POUR LES PILES
@@ -114,7 +114,7 @@ def couleur_aleatoire(generateur: Optional[Random] = None) -> str:
     if generateur is None:
         generateur = Random()
 
-    return generateur.choisie(COULEURS_DISPONIBLES)
+    return generateur.choice(COULEURS_DISPONIBLES)
 
 
 def creer_piles(
@@ -134,7 +134,7 @@ def creer_piles(
         Dict [srt, List[Carte]]: Dictionnaire associant chaque couleur a sa propre pile de cartes. Chaque pile contient une carte avec un chat, une carte avec 
         une souris et les autres cartes vides.
     """
-     if nb_couleurs < 2 or nb_couleurs > len(COULEURS_DISPONIBLES):
+    if nb_couleurs < 2 or nb_couleurs > len(COULEURS_DISPONIBLES):
         raise ValueError("Le nombre de couleurs est invalide")
 
     if generateur is None:
@@ -157,7 +157,7 @@ def creer_piles(
         piles[couleur] = cartes
 
     return piles
-    
+
 # ===================================================================================================================================================================
 # CLASSE PLATEAU
 # ===================================================================================================================================================================
@@ -215,9 +215,8 @@ class Plateau:
         >>> plateau.position_valide(0,4)
         False
         """
-    return (
-        0 <= ligne < self.nb_lignes and 0<= colonne < self.nb_colonnes
-    )
+        return (0 <= ligne < self.nb_lignes and 0<= colonne < self.nb_colonnes)
+    
 
     def obtenir_carte(
         self, 
@@ -242,7 +241,9 @@ class Plateau:
 
         return self.grille[ligne][colonne]
 
-    def sont_adjacentes()
+    def sont_adjacentes():
+        pass
+
 
 
 
