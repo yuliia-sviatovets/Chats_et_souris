@@ -263,8 +263,129 @@ class Plateau:
 
         return self.grille[ligne][colonne]
 
-    def sont_adjacentes():
-        pass
+    def sont_adjacentes(
+        self, ligne_1: int, colonne_1: int, ligne_2: int, colonne_2: int
+    ) -> bool:
+        """ "Verifie si deux positions sont adjacentes, diagonales comprises
+
+        Returns:
+            bool: True si les positions sont voisines
+
+        >>> plateau = Plateau(3, 3)
+        >>> plateau.sont_adjacentes(0, 0, 0, 1)
+        True
+        >>> plateau.sont_adjacentes(0, 0, 1, 1)
+        True
+        >>> plateau.sont_adjacentes(0, 0, 2, 2)
+        False
+        """
+        return max(abs(ligne_1 - ligne_2), abs(colonne_1 - colonne_2)) == 1
+
+    def verifier_placement(self, carte: Carte, ligne: int, colonne: int) -> bool:
+        """Verifie si une carte peut etre placee a une position donnee
+
+        Regles:
+        - La position doit etre valide et libre
+        - Deux chats ne peuvent pas partager une ligne ou une colonne
+        - Deux souris ne peuvent pas partager une ligne ou une colonne
+        - Le chat et la souris de meme couleur ne peuvent pas etre adjacents
+
+
+        Returns:
+            bool: True si le placement est autorise, False sinon
+        """
+        if not self.position_valide(ligne, colonne):
+            return False
+
+        if self.gralle[ligne][colonne] is not None:
+            return False
+
+        if carte is None:
+            return False
+
+        for i in range(self.nb_lignes):
+            for j in range(self.nb_colonnes):
+                carte_existante = self.grille[i][j]
+
+                if carte_existante is None:
+                    continue
+
+                # Deux chats ne peuvent pas etre a la meme ligne ou colonne
+                if carte.contenu == "chat" and carte_existante.contenu == "chat":
+                    if ligne == i or colonne == j:
+                        return False
+
+                # Deux souris ne peuvent pas partager une ligne ou une colonne
+                if carte.contenu == "souris" and carte_existante.contenu == "souris":
+                    if ligne == i or colonne == j:
+                        return False
+
+                # Le chat et la souris de meme couleur ne peuvent pas etre adjacents
+                if (
+                    carte.couleur == carte_existante.couleur
+                    and {carte.contenu, carte_existante.contenu} == {"chat", "souris"}
+                    and self.sont_adjacentes(ligne, colonne, i, j)
+                ):
+                    return False
+
+        return True
+
+    def placer_carte(self, carte: Carte, ligne: int, colonne: int) -> bool:
+        """ "Place une carte sur le plateau si le placement est autorise
+
+        Returns:
+            bool: True si la carte a ete placee, False sinon
+        """
+        if not self.verifier_placement(carte, ligne, colonne):
+            return False
+
+        self.grille[ligne][colonne] = carte
+        return True
+
+    def retire_carte(self, ligne: int, colonne: int):
+        """Retire une carte du plateau
+
+        Returns:
+           Carte ou None: La carte retiree ou None si la case est invalide ou vide.
+        """
+        if not self.position_valide(ligne, colonne):
+            return None
+
+        carte = self.grille[ligne][colonne]
+        self.grille[ligne][colonne] = None
+
+        return carte
+
+    def compter_cartes(self) -> int:
+        """Compte le nombre de ca9rtes presentes sur le plateau
+
+        Returns:
+            int: Nombre de cartes
+        """
+        compteur = 0
+
+        for ligne in self.grille:
+            for carte in ligne:
+                if carte is not None:
+                    compteur += 1
+
+        return compteur
+
+        def nombre_cartes_correct(self, nb_couleurs: int) -> bool:
+            """Verifie si le plateau contient le nombre attendu de cartes
+
+            Returns:
+                bool: True si le nombre de cartes est correct
+            """
+            return self.compter_cartes() == nb_couleurs**2
+
+        def est_complet(self) -> bool:
+            """Verifie si toutes les cases du plateau sont occupees
+
+            Returns:
+                bool: True si toutes les cases contiennent une carte
+            """
+            return self.compter_cartes() == (self.nb_lignes * self.nb_colonnes)
 
 
 # ===============================================================================================================================================
@@ -274,9 +395,4 @@ class Plateau:
 if __name__ == "__main__":
     import doctest
 
-    plateau = Plateau(6, 4)
-
-    print(plateau.nb_lignes)
-    print(plateau.nb_colonnes)
-    print(plateau.grille)
     doctest.testmod()
