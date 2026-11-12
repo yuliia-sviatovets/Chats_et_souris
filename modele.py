@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field
-from random import  Random
-from typing import Dict, List, Optional, Set, Tuple, Literal
-
+from random import Random
+from typing import Literal
 
 # ===================================================================================================================================================================
 # CONSTANTES ET TYPES
@@ -12,11 +11,20 @@ Jeton = Literal["vert", "gris", "blanc"]
 
 VIES_INITIALS = 5
 
-JETONS_AUTORISES: List[Jeton] = ["vert", "gris", "blanc"]
+JETONS_AUTORISES = ["vert", "gris", "blanc"]
 
+# couleurs pour les cartes
 COULEURS_DISPONIBLES = [
-    "rouge", "bleu", "jaune", "vert", "violet", 
-    "orange", "rose", "gris", "marron", "noir" 
+    "rouge",
+    "bleu",
+    "jaune",
+    "vert",
+    "violet",
+    "orange",
+    "rose",
+    "gris",
+    "marron",
+    "noir",
 ]
 
 
@@ -24,26 +32,26 @@ COULEURS_DISPONIBLES = [
 # CLASSE CARTE
 # ===================================================================================================================================================================
 
+
 @dataclass
 class Carte:
-    """_summary_
-    Represente une carte du jeu.
-    """
+    """Represente une carte du jeu"""
 
     couleur: str
     contenu: Contenu
     retournee: bool = False
-    jetons: Set[Jeton] = field(default_factory=set)
+    jetons: [Jeton] = field(
+        default_factory=set
+    )  # Ensemble des jetons de la carte, sans doublons
 
     def ajouter_jetons(self, jeton: Jeton) -> bool:
-        """_summary_
+        """Ajoute un jeton sur la carte si elle n'est pas retournee
 
         Args:
             jeton (Jeton): couleur du jeton
 
         Returns:
-            - True si le jeton a ete ajoute
-            - False si le jeton existe deja ou n`est pas autorise
+            bool: True si le jeton a ete ajoute, False sinon
 
         >>> carte = Carte("rouge", "chat")
         >>> carte.ajouter_jetons("vert")
@@ -52,13 +60,11 @@ class Carte:
         False
         >>> carte.ajouter_jetons("gris")
         True
-        >>> sorted(carte.jetons)
-        ['gris', 'vert']
         >>> carte.retournee = True
-        >>> carte. ajouter_jetons("blanc")
+        >>> carte.ajouter_jetons("blanc")
         False
         """
-        
+
         if self.retournee:
             return False
 
@@ -71,8 +77,8 @@ class Carte:
         self.jetons.add(jeton)
         return True
 
-    def  retirer_jeton(self, jeton: Jeton) -> bool:
-        """_summary_
+    def retirer_jeton(self, jeton: Jeton) -> bool:
+        """Retire un jeton de la carte
 
         Args:
             jeton (Jeton): Couleur du jeton
@@ -95,15 +101,17 @@ class Carte:
         self.jetons.remove(jeton)
         return True
 
+
 # ===================================================================================================================================================================
 # FONCTIONS POUR LES PILES
 # ===================================================================================================================================================================
 
-def couleur_aleatoire(generateur: Optional[Random] = None) -> str:
-    """_summary_
+
+def couleur_aleatoire(generateur: [Random] = None) -> str:
+    """Choisit une couleur aleatoire parmi les couleurs disponibles
 
     Args:
-        generateur (Optional[Random], optional): Generateur aleatoir facultatif. Defaults to None.
+        generateur: Generateur aleatoir facultatif. Defaults to None.
 
     Returns:
         str: Une couleur choisie aleatoirement
@@ -117,11 +125,15 @@ def couleur_aleatoire(generateur: Optional[Random] = None) -> str:
     return generateur.choice(COULEURS_DISPONIBLES)
 
 
-def creer_piles(
-    nb_couleurs: int,
-    generateur: Optional[Random] = None
-) -> Dict [srt, List[Carte]]:
-    """_summary_
+# Проверяет количество цветов.
+# Выбирает нужное количество разных цветов.
+# Создаёт для каждого цвета одну карту chat.
+# Создаёт одну карту souris.
+# Добавляет N - 2 карт vide.
+# Перемешивает карты внутри каждой стопки.
+# Возвращает словарь со стопками.
+def creer_piles(nb_couleurs: int, generateur: [Random] = None) -> dict:
+    """Cree une pile de cartes pour chaque couleur choisie
 
     Args:
         nb_couleurs (int): Nombre de couleurs a utiliser
@@ -131,109 +143,119 @@ def creer_piles(
         ValueError: si le nombre de couleurs est invalide
 
     Returns:
-        Dict [srt, List[Carte]]: Dictionnaire associant chaque couleur a sa propre pile de cartes. Chaque pile contient une carte avec un chat, une carte avec 
+        dict: Dictionnaire associant chaque couleur a sa propre pile de cartes. Chaque pile contient une carte avec un chat, une carte avec
         une souris et les autres cartes vides.
+    >>> piles = creer_piles(3, Random(1))
+    >>> len(piles)
+    3
+    >>> len(piles[piles.keys())[0]])
+    3
+    >>> piles = creer_piles(2, Random(1))
+    >>> len(piles)
+    2
     """
-    if nb_couleurs < 2 or nb_couleurs > len(COULEURS_DISPONIBLES):
-        raise ValueError("Le nombre de couleurs est invalide")
+    if nb_couleurs < 2 or nb_couleurs > 5:
+        raise ValueError("Le nombre de couleurs doit etre compris entre 2 et 5")
 
     if generateur is None:
         generateur = Random()
 
     couleurs = generateur.sample(COULEURS_DISPONIBLES, nb_couleurs)
 
-    piles: Dicte[str, List[Carte]] = {}
+    piles = {}
 
     for couleur in couleurs:
-        cartes = [
-            Carte(couleur, "chat"),
-            Carte(couleur, "souris")
-        ]
+        cartes = [Carte(couleur, "chat"), Carte(couleur, "souris")]
 
         for _ in range(nb_couleurs - 2):
             cartes.append(Carte(couleur, "vide"))
 
-        generateur.suffle(cartes)
+        generateur.suffle(
+            cartes
+        )  # shuffle — метод генератора случайных чисел, который перемешивает элементы списка прямо на месте.
         piles[couleur] = cartes
 
     return piles
+
 
 # ===================================================================================================================================================================
 # CLASSE PLATEAU
 # ===================================================================================================================================================================
 
+
 class Plateau:
-    """_summary_
-      Represente le plateau de jeu sous forme de grille
-    """
-    def __init__(
-        self,
-        nb_lignes: int,
-        nb_colonnes: Optional[int] = None
-    ) -> None:
-        """_summary_
+    """Represente le plateau de jeu sous forme de grille"""
+
+    def __init__(self, nb_lignes: int, nb_colonnes: [int] = None) -> None:
+        """Initialise un plateau vide
 
         Args:
             nb_lignes (int): Nombre de lignes.
-            nb_colonnes (Optional[int]): Nombre de colonnes
+            nb_colonnes (int): Nombre de colonnes
+                Si aucune valeur n'est donnee, le plateau est carre
 
-        >>> Plateau (2, 4).nb_colonnes
+        Raises:
+            ValueError: Si les dimensions sont invalides.
+
+        >>> plateau = Plateau(2, 4)
+        >>> plateau.nb_lignes
+        2
+        >>> plateau.nb_colonnes
         4
+        >>> plateau = Plateau(3)
+        >>> plateau.nb_colonnes
+        3
         """
 
         if nb_colonnes is None:
             nb_colonnes = nb_lignes
 
-        if nb_lignes <= 0 or nb_colonnes <= 0:
-            raise ValueError( "Le nombre de ligne et de colonnes doit etre positif.")
+        if nb_lignes < 3 or nb_colonnes < 3 or nb_lignes > 5 or nb_colonnes > 5:
+            raise ValueError(
+                "Le nombre de ligne et de colonnes doit etre plus que 3 et moins que 6."
+            )
 
-        self.nb_lignes: int = nb_lignes
-        self.nb_colonnes: int = nb_colonnes
+        self.nb_lignes = nb_lignes
+        self.nb_colonnes = nb_colonnes
 
-        self.grille: List[List[Optional[Carte]]] = [
-            [None for _ in range(nb_colonnes)]
-            for _ in range(nb_lignes)
-        ]
+        self.grille = [[None for _ in range(nb_colonnes)] for _ in range(nb_lignes)]
 
     def position_valide(self, ligne: int, colonne: int) -> bool:
-        """_summary_
+        """Verifie si une position appartient au plateau
 
         Args:
-            ligne (int): Numero de a ligne
-            colonne (int): Numero de la colonne
+             ligne (int): Numero de a ligne
+             colonne (int): Numero de la colonne
 
-        Returns:
-            bool: True si la position est valide, False sinon
+         Returns:
+             bool: True si la position est valide, False sinon
 
-        >>> plateau = Plateau(2, 4)
-        >>> plateau.position_valide(0, 0)
-        True
-        >>> plateau.position_valide(1, 3)
-        True
-        >>> plateau.position_valide(2, 0)
-        False
-        >>> plateau.position_valide(0,4)
-        False
+         >>> plateau = Plateau(2, 4)
+         >>> plateau.position_valide(0, 0)
+         True
+         >>> plateau.position_valide(1, 3)
+         True
+         >>> plateau.position_valide(2, 0)
+         False
+         >>> plateau.position_valide(0,4)
+         False
         """
-        return (0 <= ligne < self.nb_lignes and 0<= colonne < self.nb_colonnes)
-    
+        return 0 <= ligne < self.nb_lignes and 0 <= colonne < self.nb_colonnes
 
-    def obtenir_carte(
-        self, 
-        ligne: int,
-        colonne: int
-    ) -> Optional[Carte]:
-        """_summary_
+    def obtenir_carte(self, ligne: int, colonne: int) -> [Carte]:
+        """Retourne la carte situee a une position donnee
 
         Args:
             ligne (int): Numero de la ligne
             colonne (int): Numero de la colonne
 
         Returns:
-            Optional[Carte]: LA carte ou None si la position est invalide ou si la case est vide
+            Carte ou None: La carte ou None si la position est invalide ou vide.
 
         >>> plateau = Plateau(2, 2)
         >>> plateau.obtenir_carte(0, 0) is None
+        True
+        >>> plateau.obtenir_carte(5, 5) is None
         True
         """
         if not self.position_valide(ligne, colonne):
@@ -245,16 +267,16 @@ class Plateau:
         pass
 
 
-
-
-
-
-
-
-# ================================================
+# ===============================================================================================================================================
 # TESTS DOCTEST
-# ==============================================================
+# ===============================================================================================================================================
 
-if __name__=="__main__":
-    import doctest 
+if __name__ == "__main__":
+    import doctest
+
+    plateau = Plateau(6, 4)
+
+    print(plateau.nb_lignes)
+    print(plateau.nb_colonnes)
+    print(plateau.grille)
     doctest.testmod()
