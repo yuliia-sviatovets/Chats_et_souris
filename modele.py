@@ -9,8 +9,6 @@ from typing import Literal
 Contenu = Literal["vide", "chat", "souris"]
 Jeton = Literal["vert", "gris", "blanc"]
 
-VIES_INITIALS = 5
-
 JETONS_AUTORISES = ["vert", "gris", "blanc"]
 
 # couleurs pour les cartes
@@ -125,13 +123,6 @@ def couleur_aleatoire(generateur: [Random] = None) -> str:
     return generateur.choice(COULEURS_DISPONIBLES)
 
 
-# Проверяет количество цветов.
-# Выбирает нужное количество разных цветов.
-# Создаёт для каждого цвета одну карту chat.
-# Создаёт одну карту souris.
-# Добавляет N - 2 карт vide.
-# Перемешивает карты внутри каждой стопки.
-# Возвращает словарь со стопками.
 def creer_piles(nb_couleurs: int, generateur: [Random] = None) -> dict:
     """Cree une pile de cartes pour chaque couleur choisie
 
@@ -148,14 +139,27 @@ def creer_piles(nb_couleurs: int, generateur: [Random] = None) -> dict:
     >>> piles = creer_piles(3, Random(1))
     >>> len(piles)
     3
-    >>> len(piles[piles.keys())[0]])
+    >>> pile = next(iter(piles.values()))
+    >>> len(pile)
     3
-    >>> piles = creer_piles(2, Random(1))
+    >>> sum(carte.contenu == "chat" for carte in pile)
+    1
+    >>> sum(carte.contenu == "souris" for carte in pile)
+    1
+    >>> sum(carte.contenu == "vide" for carte in pile)
+    1
+    >>> piles = creer_piles(4, Random(1))
     >>> len(piles)
-    2
+    4
+    >>> len(next(iter(piles.values())))
+    4
+    >>> creer_piles(6, Random(1))
+    Traceback (most recent call last):
+    ...
+    ValueError: Le nombre de couleurs doit etre compris entre 3 et 5
     """
-    if nb_couleurs < 2 or nb_couleurs > 5:
-        raise ValueError("Le nombre de couleurs doit etre compris entre 2 et 5")
+    if nb_couleurs < 3 or nb_couleurs > 5:
+        raise ValueError("Le nombre de couleurs doit etre compris entre 3 et 5")
 
     if generateur is None:
         generateur = Random()
@@ -170,7 +174,7 @@ def creer_piles(nb_couleurs: int, generateur: [Random] = None) -> dict:
         for _ in range(nb_couleurs - 2):
             cartes.append(Carte(couleur, "vide"))
 
-        generateur.suffle(
+        generateur.shuffle(
             cartes
         )  # shuffle — метод генератора случайных чисел, который перемешивает элементы списка прямо на месте.
         piles[couleur] = cartes
@@ -195,16 +199,20 @@ class Plateau:
                 Si aucune valeur n'est donnee, le plateau est carre
 
         Raises:
-            ValueError: Si les dimensions sont invalides.
+            ValueError: Le nombre de ligne et de colonnes doit etre plus que 3 et moins que 6
 
-        >>> plateau = Plateau(2, 4)
+        >>> plateau = Plateau(3, 4)
         >>> plateau.nb_lignes
-        2
+        3
         >>> plateau.nb_colonnes
         4
         >>> plateau = Plateau(3)
         >>> plateau.nb_colonnes
         3
+        >>> Plateau(2, 4)
+        Traceback (most recent call last):
+        ...
+        ValueError: Le nombre de ligne et de colonnes doit etre plus que 3 et moins que 6
         """
 
         if nb_colonnes is None:
@@ -212,7 +220,7 @@ class Plateau:
 
         if nb_lignes < 3 or nb_colonnes < 3 or nb_lignes > 5 or nb_colonnes > 5:
             raise ValueError(
-                "Le nombre de ligne et de colonnes doit etre plus que 3 et moins que 6."
+                "Le nombre de ligne et de colonnes doit etre plus que 3 et moins que 6"
             )
 
         self.nb_lignes = nb_lignes
@@ -230,12 +238,12 @@ class Plateau:
          Returns:
              bool: True si la position est valide, False sinon
 
-         >>> plateau = Plateau(2, 4)
+         >>> plateau = Plateau(3, 4)
          >>> plateau.position_valide(0, 0)
          True
          >>> plateau.position_valide(1, 3)
          True
-         >>> plateau.position_valide(2, 0)
+         >>> plateau.position_valide(3, 0)
          False
          >>> plateau.position_valide(0,4)
          False
@@ -252,11 +260,17 @@ class Plateau:
         Returns:
             Carte ou None: La carte ou None si la position est invalide ou vide.
 
-        >>> plateau = Plateau(2, 2)
+        >>> plateau = Plateau(3, 3)
         >>> plateau.obtenir_carte(0, 0) is None
         True
         >>> plateau.obtenir_carte(5, 5) is None
         True
+        >>> carte = Carte("rouge", "chat")
+        >>> plateau.placer_carte(carte, 0, 0)
+        True
+        >>> plateau.obtenir_carte(0, 0) == carte
+        True
+
         """
         if not self.position_valide(ligne, colonne):
             return None
@@ -278,6 +292,8 @@ class Plateau:
         True
         >>> plateau.sont_adjacentes(0, 0, 2, 2)
         False
+        >>> plateau.sont_adjacentes(1, 1, 1, 1)
+        False
         """
         return max(abs(ligne_1 - ligne_2), abs(colonne_1 - colonne_2)) == 1
 
@@ -288,8 +304,9 @@ class Plateau:
         - La position doit etre valide et libre
         - Deux chats ne peuvent pas partager une ligne ou une colonne
         - Deux souris ne peuvent pas partager une ligne ou une colonne
+        - Deux chats de meme couleur ne peuvent pas etre places
+        - Deux souris de meme couleur ne peuvent pas etre placees
         - Le chat et la souris de meme couleur ne peuvent pas etre adjacents
-
 
         Returns:
             bool: True si le placement est autorise, False sinon
@@ -297,7 +314,7 @@ class Plateau:
         if not self.position_valide(ligne, colonne):
             return False
 
-        if self.gralle[ligne][colonne] is not None:
+        if self.grille[ligne][colonne] is not None:
             return False
 
         if carte is None:
@@ -320,6 +337,14 @@ class Plateau:
                     if ligne == i or colonne == j:
                         return False
 
+                # Un chat ou une souris de meme couleur ne peut pas etre repete
+                if (
+                    carte.couleur == carte_existante.couleur
+                    and carte.contenu == carte_existante.contenu
+                    and carte.contenu in ("chat", "souris")
+                ):
+                    return False
+
                 # Le chat et la souris de meme couleur ne peuvent pas etre adjacents
                 if (
                     carte.couleur == carte_existante.couleur
@@ -335,6 +360,17 @@ class Plateau:
 
         Returns:
             bool: True si la carte a ete placee, False sinon
+
+        >>> plateau = Plateau(3, 3)
+        >>> carte = Carte("rouge", "chat")
+        >>> plateau.placer_carte(carte, 0, 0)
+        True
+        >>> plateau.placer_carte(Carte("bleu", "chat"), 0, 1)
+        False
+        >>> plateau.placer_carte(Carte("vert", "souris"), 0, 1)
+        True
+        >>> plateau.placer_carte(Carte("jaune", "chat"), 5, 5)
+        False
         """
         if not self.verifier_placement(carte, ligne, colonne):
             return False
@@ -342,11 +378,20 @@ class Plateau:
         self.grille[ligne][colonne] = carte
         return True
 
-    def retire_carte(self, ligne: int, colonne: int):
+    def retire_carte(self, ligne: int, colonne: int) -> Carte | None:
         """Retire une carte du plateau
 
         Returns:
-           Carte ou None: La carte retiree ou None si la case est invalide ou vide.
+           Carte ou None: La carte retiree ou None si la case est invalide ou vide
+
+        >>> plateau = Plateau(3, 3)
+        >>> carte = Carte("rouge", "chat")
+        >>> plateau.placer_carte(carte, 0, 0)
+        True
+        >>> plateau.retire_carte(0, 0) == carte
+        True
+        >>> plateau.retire_carte(0, 0) is None
+        True
         """
         if not self.position_valide(ligne, colonne):
             return None
@@ -361,6 +406,14 @@ class Plateau:
 
         Returns:
             int: Nombre de cartes
+
+        >>> plateau = Plateau(3, 3)
+        >>> plateau.compter_cartes()
+        0
+        >>> plateau.placer_carte(Carte("rouge", "chat"), 0, 0)
+        True
+        >>> plateau.compter_cartes()
+        1
         """
         compteur = 0
 
@@ -371,21 +424,56 @@ class Plateau:
 
         return compteur
 
-        def nombre_cartes_correct(self, nb_couleurs: int) -> bool:
-            """Verifie si le plateau contient le nombre attendu de cartes
+    def nombre_cartes_correct(self, nb_couleurs: int) -> bool:
+        """Verifie si le plateau contient le nombre attendu de cartes
 
-            Returns:
-                bool: True si le nombre de cartes est correct
-            """
-            return self.compter_cartes() == nb_couleurs**2
+        Returns:
+            bool: True si le nombre de cartes est correct
 
-        def est_complet(self) -> bool:
-            """Verifie si toutes les cases du plateau sont occupees
+        >>> plateau = Plateau(3, 3)
+        >>> plateau.nombre_cartes_correct(3)
+        False
+        >>> plateau.placer_carte(Carte("rouge", "chat"), 0, 0)
+        True
+        >>> plateau.nombre_cartes_correct(3)
+        False
+        """
+        return self.compter_cartes() == nb_couleurs**2
 
-            Returns:
-                bool: True si toutes les cases contiennent une carte
-            """
-            return self.compter_cartes() == (self.nb_lignes * self.nb_colonnes)
+    def est_complet(self) -> bool:
+        """Verifie si toutes les cases du plateau sont occupees
+
+        Returns:
+            bool: True si toutes les cases contiennent une carte
+
+         >>> plateau = Plateau(3, 3)
+        >>> plateau.est_complet()
+        False
+        >>> plateau.placer_carte(Carte("rouge", "chat"), 0, 0)
+        True
+        >>> plateau.est_complet()
+        False
+        """
+        return self.compter_cartes() == (self.nb_lignes * self.nb_colonnes)
+
+    def est_pret(self, nb_couleurs: int) -> bool:
+        """Verifie si le plateau est pret pour commencer la partie
+
+        Le plateau doit contenir le nombre exact de cartes et toutes
+        les cases doivent etre occupees.
+
+        Returns:
+            bool: True si le plateau est pret, False sinon
+
+        >>> plateau = Plateau(3, 3)
+        >>> plateau.est_pret(3)
+        False
+        >>> plateau = Plateau(3, 4)
+        >>> plateau.est_pret(3)
+        False
+        """
+
+        return self.nombre_cartes_correct(nb_couleurs) and self.est_complet()
 
 
 # ===============================================================================================================================================
