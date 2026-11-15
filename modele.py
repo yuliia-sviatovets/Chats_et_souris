@@ -174,10 +174,7 @@ def creer_piles(nb_couleurs: int, generateur: [Random] = None) -> dict:
         for _ in range(nb_couleurs - 2):
             cartes.append(Carte(couleur, "vide"))
 
-        generateur.shuffle(
-            cartes
-        )  # shuffle — метод генератора случайных чисел, который перемешивает элементы списка прямо на месте.
-        piles[couleur] = cartes
+        generateur.shuffle(cartes)
 
     return piles
 

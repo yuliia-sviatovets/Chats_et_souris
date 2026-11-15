@@ -1,4 +1,5 @@
-from fltk import * 
+from fltk import *
+
 long = 1000
 cree_fenetre(long , long)# les trucs entre parentheses sont les dimentions de la fenêtre
 marge = (long-5*80)//2
@@ -25,7 +26,7 @@ def dessine_grille():
 dessine_grille()
 while True:# attend que l'utilisateur ferme la fenêtre
     ev = attend_ev()
-    if type_ev (ev) == "Quitte":
+    if type_ev(ev) == "Quitte":
         break
     if type_ev (ev) == "Touche":
         t= touche(ev)
