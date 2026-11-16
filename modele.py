@@ -131,7 +131,7 @@ def creer_piles(nb_couleurs: int, generateur: [Random] = None) -> dict:
         generateur (Optional[Random], optional): utilise por melanger les cartes
 
     Raises:
-        ValueError: si le nombre de couleurs est invalide
+        ValueError: si le nombre de couleurs est moins que 3 ou plus que 5
 
     Returns:
         dict: Dictionnaire associant chaque couleur a sa propre pile de cartes. Chaque pile contient une carte avec un chat, une carte avec
@@ -175,6 +175,7 @@ def creer_piles(nb_couleurs: int, generateur: [Random] = None) -> dict:
             cartes.append(Carte(couleur, "vide"))
 
         generateur.shuffle(cartes)
+        piles[couleur] = cartes
 
     return piles
 
@@ -443,7 +444,7 @@ class Plateau:
         Returns:
             bool: True si toutes les cases contiennent une carte
 
-         >>> plateau = Plateau(3, 3)
+        >>> plateau = Plateau(3, 3)
         >>> plateau.est_complet()
         False
         >>> plateau.placer_carte(Carte("rouge", "chat"), 0, 0)
