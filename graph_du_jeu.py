@@ -7,8 +7,11 @@ palettes = ["red", "green", "blue", "yellow", "marron", "grey", "orange", "viole
 couleurs = [["white"]*5 for i in range(5)]#elles sont toutes blanches au debut
 objet=[[None]*5 for i in range(5)]
 couleur_choisie = "red"
+vies=5
 animal_choisi = None
 phase_du_jeu = "preparation...."
+trouvee=0
+case_trouvees=[]
 def deja_la(animal,couleur):
             for l in range(5):
                 for c in range(5):
@@ -21,7 +24,7 @@ def dessine_grille():
             x= marge+ colonne*80
             y= marge+ ligne*80
             rectangle ( x,y, x+80,y+80, couleur = "black" , remplissage = couleurs[ligne][colonne])
-            if objet[ligne][colonne] is not None and phase_du_jeu=="preparation....":
+            if objet[ligne][colonne] is not None and phase_du_jeu=="preparation...." or (ligne,colonne) in case_trouvees:
                 texte(x+40,y+40, objet[ligne][colonne], ancrage = "center",taille=14, couleur ="black")
 dessine_grille()
 while True:# attend que l'utilisateur ferme la fenêtre
@@ -68,6 +71,23 @@ while True:# attend que l'utilisateur ferme la fenêtre
                 objet[ligne][colonne] = animal_choisi
 
                 dessine_grille()
-        dessine_grille()
+            if phase_du_jeu=="en cours de jeu....":
+                efface_tout()
+                dessine_grille()
+                
+                if objet[ligne][colonne] == animal_choisi:
+                    texte(300,200,"Bravo ! Vous avez trouvé un animal !",ancrage= "center",taille=20,couleur="green")
+                    case_trouvees.append((ligne,colonne))
+                    trouvee +=1
+                else: 
+                    vies -=1
+                    if vies ==0:
+                        texte(300,200,"vous avez perdu!", ancrage="center",taille=20,couleur="red")
+                        phase_du_jeu = "fin"
+                    else:
+                         texte(300,200,"une prochaine fois peut-être !",ancrage= "center",taille=20,couleur="red")   
+                texte(300,250,"il vous reste "+str(vies)+" vies",ancrage= "center",taille=20,couleur="black")           
+
     mise_a_jour()
 ferme_fenetre()
+
