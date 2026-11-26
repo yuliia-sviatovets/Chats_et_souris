@@ -7,22 +7,22 @@ from typing import Literal
 # ===================================================================================================================================================================
 
 Contenu = Literal["vide", "chat", "souris"]
-Jeton = Literal["vert", "gris", "blanc"]
+Jeton = Literal["green", "grey", "white"]
 
-JETONS_AUTORISES = ["vert", "gris", "blanc"]
+JETONS_AUTORISES = ["green", "grey", "white"]
 
 # couleurs pour les cartes
 COULEURS_DISPONIBLES = [
-    "rouge",
-    "bleu",
-    "jaune",
-    "vert",
-    "violet",
+    "red",
+    "blue",
+    "yellow",
+    "green",
+    "purple",
     "orange",
-    "rose",
-    "gris",
-    "marron",
-    "noir",
+    "pink",
+    "grey",
+    "brown",
+    "black",
 ]
 
 
@@ -51,15 +51,15 @@ class Carte:
         Returns:
             bool: True si le jeton a ete ajoute, False sinon
 
-        >>> carte = Carte("rouge", "chat")
-        >>> carte.ajouter_jetons("vert")
+        >>> carte = Carte("red", "chat")
+        >>> carte.ajouter_jetons("green")
         True
-        >>> carte.ajouter_jetons("vert")
+        >>> carte.ajouter_jetons("green")
         False
-        >>> carte.ajouter_jetons("gris")
+        >>> carte.ajouter_jetons("grey")
         True
         >>> carte.retournee = True
-        >>> carte.ajouter_jetons("blanc")
+        >>> carte.ajouter_jetons"white")
         False
         """
 
@@ -84,12 +84,12 @@ class Carte:
         Returns:
             bool: True si le jeton a ete retire, False si le jeton n`est pas sur la carte
 
-        >>> carte = Carte("rouge", "chat")
-        >>> carte.ajouter_jetons("vert")
+        >>> carte = Carte("red", "chat")
+        >>> carte.ajouter_jetons("green")
         True
-        >>> carte.retirer_jeton("vert")
+        >>> carte.retirer_jeton("green")
         True
-        >>> carte.retirer_jeton("vert")
+        >>> carte.retirer_jeton("green")
         False
         """
 
@@ -263,7 +263,7 @@ class Plateau:
         True
         >>> plateau.obtenir_carte(5, 5) is None
         True
-        >>> carte = Carte("rouge", "chat")
+        >>> carte = Carte("red", "chat")
         >>> plateau.placer_carte(carte, 0, 0)
         True
         >>> plateau.obtenir_carte(0, 0) == carte
@@ -360,14 +360,14 @@ class Plateau:
             bool: True si la carte a ete placee, False sinon
 
         >>> plateau = Plateau(3, 3)
-        >>> carte = Carte("rouge", "chat")
+        >>> carte = Carte("red", "chat")
         >>> plateau.placer_carte(carte, 0, 0)
         True
         >>> plateau.placer_carte(Carte("bleu", "chat"), 0, 1)
         False
-        >>> plateau.placer_carte(Carte("vert", "souris"), 0, 1)
+        >>> plateau.placer_carte(Carte("green", "souris"), 0, 1)
         True
-        >>> plateau.placer_carte(Carte("jaune", "chat"), 5, 5)
+        >>> plateau.placer_carte(Carte("yellow", "chat"), 5, 5)
         False
         """
         if not self.verifier_placement(carte, ligne, colonne):
@@ -383,7 +383,7 @@ class Plateau:
            Carte ou None: La carte retiree ou None si la case est invalide ou vide
 
         >>> plateau = Plateau(3, 3)
-        >>> carte = Carte("rouge", "chat")
+        >>> carte = Carte("red", "chat")
         >>> plateau.placer_carte(carte, 0, 0)
         True
         >>> plateau.retire_carte(0, 0) == carte
@@ -408,7 +408,7 @@ class Plateau:
         >>> plateau = Plateau(3, 3)
         >>> plateau.compter_cartes()
         0
-        >>> plateau.placer_carte(Carte("rouge", "chat"), 0, 0)
+        >>> plateau.placer_carte(Carte("red", "chat"), 0, 0)
         True
         >>> plateau.compter_cartes()
         1
@@ -431,7 +431,7 @@ class Plateau:
         >>> plateau = Plateau(3, 3)
         >>> plateau.nombre_cartes_correct(3)
         False
-        >>> plateau.placer_carte(Carte("rouge", "chat"), 0, 0)
+        >>> plateau.placer_carte(Carte("red", "chat"), 0, 0)
         True
         >>> plateau.nombre_cartes_correct(3)
         False
@@ -447,7 +447,7 @@ class Plateau:
         >>> plateau = Plateau(3, 3)
         >>> plateau.est_complet()
         False
-        >>> plateau.placer_carte(Carte("rouge", "chat"), 0, 0)
+        >>> plateau.placer_carte(Carte("red", "chat"), 0, 0)
         True
         >>> plateau.est_complet()
         False
