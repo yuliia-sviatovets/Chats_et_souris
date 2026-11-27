@@ -1,12 +1,11 @@
 from fltk import *
 import modele 
+
 long = 1000
 cree_fenetre(long , long)# les trucs entre parentheses sont les dimentions de la fenêtre
 marge = (long-5*80)//2
 plateau = modele.Plateau(5,5)
 jeton_choisi = "green"
-
-
 couleur_choisie = "red"
 vies=5
 animal_choisi = "vide"
