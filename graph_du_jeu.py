@@ -1,31 +1,32 @@
 from fltk import *
-
+import modele 
 long = 1000
 cree_fenetre(long , long)# les trucs entre parentheses sont les dimentions de la fenêtre
 marge = (long-5*80)//2
+plateau = modele.Plateau(5,5)
 palettes = ["red", "green", "blue", "yellow", "marron", "grey", "orange", "violet", "pink", "black"]
 couleurs = [["white"]*5 for i in range(5)]#elles sont toutes blanches au debut
-objet=[[None]*5 for i in range(5)]
+
 couleur_choisie = "red"
 vies=5
 animal_choisi = None
 phase_du_jeu = "menu"
 trouvee=0
 case_trouvees=[]
-def deja_la(animal,couleur):
-            for l in range(5):
-                for c in range(5):
-                    if objet[l][c] == animal and couleurs[l][c] == couleur:
-                        return True
-            return False
+
 def dessine_grille():
     for ligne in range (5):
         for colonne in range (5):
             x= marge+ colonne*80
             y= marge+ ligne*80
+            carte = plateau.obtenir_carte(ligne,colonne)
+            fond = "white"
+            if carte is not None:
+                fond= [carte.couleur]
             rectangle ( x,y, x+80,y+80, couleur = "black" , remplissage = couleurs[ligne][colonne])
-            if objet[ligne][colonne] is not None and phase_du_jeu=="preparation...." or (ligne,colonne) in case_trouvees:
-                texte(x+40,y+40, objet[ligne][colonne], ancrage = "center",taille=14, couleur ="black")
+            if carte is not None and carte.animal != "vide":
+                if objet[ligne][colonne] is not None and phase_du_jeu=="preparation...." or (ligne,colonne) in case_trouvees:
+                    texte(x+40,y+40, objet[ligne][colonne], ancrage = "center",taille=14, couleur ="black")
 
 def dessine_menu():
     efface_tout()
@@ -83,15 +84,16 @@ while True:# attend "que l'utilisateur ferme la fenêtre
             colonne = (x-marge)//80
             ligne = (y-marge)//80
             if 0<=ligne<5 and 0<=colonne<5:
-                if (animal_choisi is None or not deja_la(animal_choisi,couleur_choisie))and phase_du_jeu=="preparation....":
-                    couleurs[ligne][colonne] = couleur_choisie
-                    objet[ligne][colonne] = animal_choisi
+                if  phase_du_jeu=="preparation....":
+                    nouvelle_carte = modele.Carte(couleur_choisie, animal_choisi)
+                    plateau.placer_carte(nouvelle_carte,ligne, colonne)
+                    efface_tout()
                     dessine_grille()
                 if phase_du_jeu=="en cours de jeu....":
                     efface_tout()
                     dessine_grille()
-                
-                    if objet[ligne][colonne] == animal_choisi:
+                    carte_choisie = plateau.obtenir_carte(ligne,colonne)
+                    if carte_choisie and carte_choisie.contenu == animal_choisi :
                         texte(300,200,"Bravo ! Vous avez trouvé un animal !",ancrage= "center",taille=20,couleur="green")
                         case_trouvees.append((ligne,colonne))
                         trouvee +=1
