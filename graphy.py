@@ -1,5 +1,5 @@
+import modele
 from fltk import *
-import modele 
 
 long = 1000
 cree_fenetre(long , long)# les trucs entre parentheses sont les dimentions de la fenêtre
