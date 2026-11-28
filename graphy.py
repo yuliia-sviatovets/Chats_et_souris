@@ -33,7 +33,15 @@ def dessine_palette():
         ep= 2
         if listes_des_couleurs[i]== couleur_choisie:
             ep=6
-        rectangle(b,750,b+50,810,couleur="black",remplissage=listes_des_couleurs[i])
+        rectangle(b,750,b+50,810,couleur="black",remplissage=listes_des_couleurs[i], epaisseur=ep)
+    for i in range(len(listes_des_animeaux)):
+        k= 200+i*200
+        ep=2
+        if listes_des_animeaux[i]== animal_choisi:
+            ep =6
+        rectangle(k, 830,k+50,880, couleur = "black",remplissage="white",epaisseur= ep)
+        texte(k+25, 855, listes_des_animeaux[i],ancrage= "center", taille=12,couleur= "black")
+        
 
 def dessine_grille():
     for ligne in range(5):
@@ -116,6 +124,7 @@ while True:
             efface_tout()
             dessine_grille()
             dessine_palette()
+        
         else:
             colonne = (x - marge) // 80
             ligne = (y - marge) // 80
@@ -125,6 +134,7 @@ while True:
                     plateau.placer_carte(nouvelle_carte, ligne, colonne)
                     efface_tout()
                     dessine_grille()
+                    dessine_palette()
                 elif phase_du_jeu == "en cours de jeu....":
                     carte_choisie = plateau.obtenir_carte(ligne, colonne)
                     if carte_choisie is not None and not carte_choisie.retournee:
@@ -147,7 +157,18 @@ while True:
                         else:
                             texte(300, 200, "une prochaine fois peut-être !", ancrage="center", taille=20, couleur="red")
                         texte(300, 250, "il vous reste " + str(vies) + " vies", ancrage="center", taille=20, couleur="black")
-
+            elif phase_du_jeu=="preparation....":
+                for i in range(len(listes_des_couleurs)):
+                    b= 200+60*i
+                    if b<=x<=b+50 and 750<=y<=810:
+                        couleur_choisie= listes_des_couleurs[i]
+                for i in range(len(listes_des_animeaux)):
+                    k= 200+200*i
+                    if k<=x<=k+50 and 830<=y<=880:
+                        animal_choisi= listes_des_animeaux[i]
+                        efface_tout()
+                        dessine_grille()
+                        dessine_palette()
     # ----- clic droit (jetons) -----
     if type_ev(ev) == "ClicDroit":
         x = abscisse(ev)
@@ -168,5 +189,6 @@ while True:
             plateau.retire_carte(ligne, colonne)
             efface_tout()
             dessine_grille()
+            dessine_palette()
     mise_a_jour()
 ferme_fenetre()
