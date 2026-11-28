@@ -1,42 +1,39 @@
 import modele
 from fltk import *
 
-# --------------------------------------------------------------------------------------------------------------------------------------------------------------------
-# CONSTANTE ET VARIABLES
-# --------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# ------------------------------------------------------------
+# CONSTANTES ET VARIABLES
+# ------------------------------------------------------------
 
-touches_couleurs = {
-    "r": "red",
-    "v": "green",
-    "b": "blue",
-    "j": "yellow",
-    "m": "brown",
-    "g": "grey",
-    "o": "orange",
-    "l": "purple",
-    "p": "pink",
-    "n": "black",
-}
-touches_animaux = {"c": "chat", "s": "souris", "e": "vide"}
+touches_couleurs = {"r": "red", "v": "green", "b": "blue", "j": "yellow",
+                    "m": "brown", "g": "grey", "o": "orange", "l": "purple",
+                    "p": "pink", "n": "black"}
+touches_animeaux = {"c": "chat", "s": "souris", "e": "vide"}
 touches_jetons = {"a": "green", "z": "grey", "w": "white"}
+listes_des_couleurs=list(touches_couleurs.values())
+listes_des_animeaux=list(touches_animeaux.values())
 long = 1000
-cree_fenetre(
-    long, long
-)  # les trucs entre parentheses sont les dimentions de la fenêtre
+cree_fenetre(long, long)
 marge = (long - 5 * 80) // 2
 plateau = modele.Plateau(5, 5)
+
 jeton_choisi = "green"
 couleur_choisie = "red"
-vies = 5
 animal_choisi = "vide"
+vies = 5
 phase_du_jeu = "menu"
 trouvee = 0
-case_trouvees = []
 
-# --------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# ------------------------------------------------------------
 # AFFICHAGE
-# --------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
+# ------------------------------------------------------------
+def dessine_palette():
+    for i in range (len(listes_des_couleurs)):
+        b=200+i*60
+        ep= 2
+        if listes_des_couleurs[i]== couleur_choisie:
+            ep=6
+        rectangle(b,750,b+50,810,couleur="black",remplissage=listes_des_couleurs[i])
 
 def dessine_grille():
     for ligne in range(5):
@@ -45,102 +42,49 @@ def dessine_grille():
             y = marge + ligne * 80
             carte = plateau.obtenir_carte(ligne, colonne)
             fond = "white"
-            if carte is not None:  # le frond prend la couleur de la carte choisis
+            if carte is not None:
                 fond = carte.couleur
-            rectangle(
-                x, y, x + 80, y + 80, couleur="black", remplissage=fond
-            )  # replissage de couleur et des bordures
-            if (
-                carte is not None and carte.contenu != "vide"
-            ):  # ecrit chat ou souris si cest en phase de prepa ou elle a ete retrouvée
-                if (
-                    phase_du_jeu == "preparation...."
-                    or (ligne, colonne) in case_trouvees
-                ):
-                    texte(
-                        x + 40,
-                        y + 40,
-                        carte.contenu,
-                        ancrage="center",
-                        taille=14,
-                        couleur="black",
-                    )
+            rectangle(x, y, x + 80, y + 80, couleur="black", remplissage=fond)
+            if carte is not None:
+                if carte.contenu != "vide":
+                    if phase_du_jeu == "preparation...." or carte.retournee:
+                        texte(x + 40, y + 40, carte.contenu, ancrage="center", taille=14, couleur="black")
                 decalage = 0
                 for jeton in carte.jetons:
-                    cercle(
-                        x + 15 + decalage, y + 65, 8, couleur="black", remplissage=jeton
-                    )
+                    cercle(x + 15 + decalage, y + 65, 8, couleur="black", remplissage=jeton)
                     decalage += 25
 
 
 def dessine_menu():
     efface_tout()
-    texte(
-        500,
-        100,
-        "BIENVENUE DANS LE JEU DES ANIMAUX",
-        ancrage="center",
-        taille=30,
-        couleur="black",
-    )
-    texte(
-        500,
-        200,
-        "vous pouvez choisir la couleur comme suit :r=rouge  v=vert  b=bleu  j=jaune",
-        ancrage="center",
-        couleur="black",
-        taille=15,
-    )
-    texte(
-        500,
-        250,
-        "m=marron  g=gris  o=orange  l=violet  p=rose  n=noir",
-        ancrage="center",
-        couleur="black",
-        taille=15,
-    )
-    texte(
-        500,
-        300,
-        "pour les animeaux :c=chat s=souris e=aucun animal",
-        ancrage="center",
-        couleur="black",
-        taille=15,
-    )
-    texte(
-        500,
-        500,
-        "appuyer sur continuer pour commencer le jeu BONNE CHANCE!",
-        ancrage="center",
-        couleur="black",
-        taille=15,
-    )
-    texte(
-        500,
-        350,
-        "jetons : a=vert  z=gris  w=blanc ATTENTION clic droit ",
-        ancrage="center",
-        couleur="black",
-        taille=15,
-    )
+    texte(500, 100, "BIENVENUE DANS LE JEU DES ANIMAUX", ancrage="center", taille=30, couleur="black")
+    texte(500, 200, "vous pouvez choisir la couleur comme suit :r=rouge  v=vert  b=bleu  j=jaune", ancrage="center", couleur="black", taille=15)
+    texte(500, 250, "m=marron  g=gris  o=orange  l=violet  p=rose  n=noir", ancrage="center", couleur="black", taille=15)
+    texte(500, 300, "pour les animaux :c=chat s=souris e=aucun animal", ancrage="center", couleur="black", taille=15)
+    texte(500, 350, "jetons : a=vert  z=gris  w=blanc ATTENTION clic droit ", ancrage="center", couleur="black", taille=15)
+    texte(500,400,"clic droit en préparation = retirer une carte",ancrage="center",couleur="black",taille=15)
+    texte(500, 500, "appuyer sur continuer pour commencer le jeu BONNE CHANCE!", ancrage="center", couleur="black", taille=15)
     rectangle(400, 600, 600, 650, couleur="black", remplissage="lightgreen")
     texte(500, 625, "CONTINUER", ancrage="center", taille=15, couleur="black")
 
 
+# ------------------------------------------------------------
+# BOUCLE PRINCIPALE
+# ------------------------------------------------------------
+
 dessine_menu()
-while True:  # attend "que l'utilisateur ferme la fenêtre
+while True:
     ev = attend_ev()
     if type_ev(ev) == "Quitte":
         break
 
-    if (
-        type_ev(ev) == "Touche"
-    ):  # pour que le joueur puisse utiliser le clavier pour selectionner les couleurs mais aussi les animeaux
+    # ----- touches -----
+    if type_ev(ev) == "Touche":
         t = touche(ev)
         if t in touches_couleurs:
             couleur_choisie = touches_couleurs[t]
-        elif t in touches_animaux:
-            animal_choisi = touches_animaux[t]
+        elif t in touches_animeaux:
+            animal_choisi = touches_animeaux[t]
         elif t in touches_jetons:
             jeton_choisi = touches_jetons[t]
         elif t == "f" and phase_du_jeu == "preparation....":
@@ -156,43 +100,35 @@ while True:  # attend "que l'utilisateur ferme la fenêtre
                                 carte.retourner()
                                 trouvee += 1
                                 fait = True
-
-                efface_tout()  # effacer tout pur redessiner la grille complétement
+                efface_tout()
                 dessine_grille()
+                
             else:
-                texte(
-                    500,
-                    200,
-                    "doucement champion! ton plateau a autant de trou qu'un gruyére",
-                    ancrage="center",
-                    taille=20,
-                    couleur="yellow",
-                )
-    if type_ev(ev) == "ClicGauche":  # il lit les coordonnées du clic
-        x, y = abscisse(ev), ordonnee(ev)
+                texte(500, 200, "doucement champion! ton plateau a autant de trou qu'un gruyére",
+                      ancrage="center", taille=20, couleur="yellow")
+
+    # ----- clic gauche -----
+    if type_ev(ev) == "ClicGauche":
+        x = abscisse(ev)
+        y = ordonnee(ev)
         if phase_du_jeu == "menu" and 400 <= x <= 600 and 600 <= y <= 650:
             phase_du_jeu = "preparation...."
-            efface_tout()  # meme chose
+            efface_tout()
             dessine_grille()
+            dessine_palette()
         else:
-            colonne = (x - marge) // 80  # combien de cases
+            colonne = (x - marge) // 80
             ligne = (y - marge) // 80
-            if (
-                0 <= ligne < 5 and 0 <= colonne < 5
-            ):  # ignore les clics en dehors de la grille
+            if 0 <= ligne < 5 and 0 <= colonne < 5:
                 if phase_du_jeu == "preparation....":
-                    nouvelle_carte = modele.Carte(
-                        couleur_choisie, animal_choisi
-                    )  # poser une nouvelle carte
-                    plateau.placer_carte(
-                        nouvelle_carte, ligne, colonne
-                    )  # verifier quelle respect les regles
+                    nouvelle_carte = modele.Carte(couleur_choisie, animal_choisi)
+                    plateau.placer_carte(nouvelle_carte, ligne, colonne)
                     efface_tout()
                     dessine_grille()
                 elif phase_du_jeu == "en cours de jeu....":
                     carte_choisie = plateau.obtenir_carte(ligne, colonne)
                     if carte_choisie is not None and not carte_choisie.retournee:
-                        carte_choisie.retourner()  # la carte désignée est toujours retournée
+                        carte_choisie.retourner()
                         juste = carte_choisie.contenu == animal_choisi
                         if juste and animal_choisi != "vide":
                             trouvee += 1
@@ -202,59 +138,23 @@ while True:  # attend "que l'utilisateur ferme la fenêtre
                         dessine_grille()
                         if vies == 0:
                             phase_du_jeu = "fin"
-                            texte(
-                                300,
-                                200,
-                                "vous avez perdu!",
-                                ancrage="center",
-                                taille=20,
-                                couleur="red",
-                            )
+                            texte(300, 200, "vous avez perdu!", ancrage="center", taille=20, couleur="red")
                         elif trouvee == 10:
                             phase_du_jeu = "fin"
-                            texte(
-                                300,
-                                200,
-                                "BRAVO, vous avez gagné !",
-                                ancrage="center",
-                                taille=20,
-                                couleur="green",
-                            )
+                            texte(300, 200, "BRAVO, vous avez gagné !", ancrage="center", taille=20, couleur="green")
                         elif juste:
-                            texte(
-                                300,
-                                200,
-                                "Bravo ! ou coup de chance!",
-                                ancrage="center",
-                                taille=20,
-                                couleur="green",
-                            )
+                            texte(300, 200, "Bravo ! ou coup de chance!", ancrage="center", taille=20, couleur="green")
                         else:
-                            texte(
-                                300,
-                                200,
-                                "une prochaine fois peut-être !",
-                                ancrage="center",
-                                taille=20,
-                                couleur="red",
-                            )
-                        texte(
-                            300,
-                            250,
-                            "il vous reste " + str(vies) + " vies",
-                            ancrage="center",
-                            taille=20,
-                            couleur="black",
-                        )
+                            texte(300, 200, "une prochaine fois peut-être !", ancrage="center", taille=20, couleur="red")
+                        texte(300, 250, "il vous reste " + str(vies) + " vies", ancrage="center", taille=20, couleur="black")
+
+    # ----- clic droit (jetons) -----
     if type_ev(ev) == "ClicDroit":
-        x, y = abscisse(ev), ordonnee(ev)
+        x = abscisse(ev)
+        y = ordonnee(ev)
         colonne = (x - marge) // 80
         ligne = (y - marge) // 80
-        if (
-            phase_du_jeu == "en cours de jeu...."
-            and 0 <= ligne < 5
-            and 0 <= colonne < 5
-        ):
+        if phase_du_jeu == "en cours de jeu...." and 0 <= ligne < 5 and 0 <= colonne < 5:
             carte_choisie = plateau.obtenir_carte(ligne, colonne)
             if carte_choisie is not None:
                 if jeton_choisi in carte_choisie.jetons:
@@ -263,13 +163,10 @@ while True:  # attend "que l'utilisateur ferme la fenêtre
                     carte_choisie.ajouter_jetons(jeton_choisi)
                 efface_tout()
                 dessine_grille()
-                texte(
-                    300,
-                    250,
-                    "il vous reste " + str(vies) + " vies",
-                    ancrage="center",
-                    taille=20,
-                    couleur="black",
-                )
+                texte(300, 250, "il vous reste " + str(vies) + " vies", ancrage="center", taille=20, couleur="black")
+        if phase_du_jeu == "preparation...." and 0 <= ligne < 5 and 0 <= colonne < 5:
+            plateau.retire_carte(ligne, colonne)
+            efface_tout()
+            dessine_grille()
     mise_a_jour()
 ferme_fenetre()
