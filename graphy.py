@@ -86,6 +86,17 @@ while True:# attend "que l'utilisateur ferme la fenêtre
             if plateau.est_pret (5):
 
                 phase_du_jeu = "en cours de jeu...."
+                animal_choisi= "vide"
+                for a in range ("chat", "souris"):
+                    fait = False
+                    for l in range (5):
+                        for c in range (5):
+                            carte= plateau.obtenir_carte(l,c)
+                            if not fait and carte.contenu == a:
+                                carte.retourner()
+                                trouvee +=1
+                                fait= True
+
                 efface_tout() #effacer tout pur redessiner la grille complétement 
                 dessine_grille()
             else:
@@ -107,24 +118,27 @@ while True:# attend "que l'utilisateur ferme la fenêtre
                     efface_tout()
                     dessine_grille()
                 elif phase_du_jeu=="en cours de jeu....":
-                    carte_choisie = plateau.obtenir_carte(ligne,colonne)#verifier si c juste 
-                    if carte_choisie is not None and carte_choisie.contenu == animal_choisi:
-                        if (ligne,colonne) not in case_trouvees:
-                            case_trouvees.append((ligne,colonne))
+                    carte_choisie = plateau.obtenir_carte(ligne,colonne)
+                    if carte_choisie is not None and not carte_choisie.retournee:
+                        carte_choisie.retourner()          # la carte désignée est toujours retournée
+                        juste = carte_choisie.contenu == animal_choisi
+                        if juste and animal_choisi != "vide":
                             trouvee += 1
-                        efface_tout()
-                        dessine_grille()
-                        texte(300,200,"Bravo ! Vous avez trouvé un animal !",ancrage="center",taille=20,couleur="green")
-                    else:
-                        vies -= 1
+                        if not juste:
+                            vies -= 1
                         efface_tout()
                         dessine_grille()
                         if vies == 0:
-                            texte(300,200,"vous avez perdu!",ancrage="center",taille=20,couleur="red")
                             phase_du_jeu = "fin"
+                            texte(300,200,"vous avez perdu!",ancrage="center",taille=20,couleur="red")
+                        elif trouvee == 10:
+                            phase_du_jeu = "fin"
+                            texte(300,200,"BRAVO, vous avez gagné !",ancrage="center",taille=20,couleur="green")
+                        elif juste:
+                            texte(300,200,"Bravo ! ou coup de chance!",ancrage="center",taille=20,couleur="green")
                         else:
                             texte(300,200,"une prochaine fois peut-être !",ancrage="center",taille=20,couleur="red")
-                    texte(300,250,"il vous reste "+str(vies)+" vies",ancrage="center",taille=20,couleur="black")           
+                        texte(300,250,"il vous reste "+str(vies)+" vies",ancrage="center",taille=20,couleur="black")           
     if type_ev(ev) == "ClicDroit":
         x, y = abscisse(ev), ordonnee(ev)
         colonne = (x-marge)//80
@@ -138,6 +152,7 @@ while True:# attend "que l'utilisateur ferme la fenêtre
                     carte_choisie.ajouter_jetons(jeton_choisi)
                 efface_tout()
                 dessine_grille()
+                texte(300,250,"il vous reste "+str(vies)+" vies",ancrage="center",taille=20,couleur="black")
     mise_a_jour()
 ferme_fenetre()
 
