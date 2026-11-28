@@ -65,7 +65,7 @@ while True:# attend "que l'utilisateur ferme la fenêtre
 
                 phase_du_jeu = "en cours de jeu...."
                 animal_choisi= "vide"
-                for a in range ("chat", "souris"):
+                for a in ("chat", "souris"):
                     fait = False
                     for l in range (5):
                         for c in range (5):
