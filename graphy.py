@@ -1,6 +1,10 @@
 import modele
 from fltk import *
-
+touches_couleurs = {"r": "red", "v": "green", "b": "blue", "j": "yellow",
+                    "m": "brown", "g": "grey", "o": "orange", "l": "purple",
+                    "p": "pink", "n": "black"}
+touches_animaux = {"c": "chat", "s": "souris", "e": "vide"}
+touches_jetons = {"a": "green", "z": "grey", "w": "white"}
 long = 1000
 cree_fenetre(long , long)# les trucs entre parentheses sont les dimentions de la fenêtre
 marge = (long-5*80)//2
@@ -50,38 +54,12 @@ while True:# attend "que l'utilisateur ferme la fenêtre
              
     if type_ev (ev) == "Touche":# pour que le joueur puisse utiliser le clavier pour selectionner les couleurs mais aussi les animeaux
         t= touche(ev)
-        if t == "r":
-            couleur_choisie = "red"
-        elif t == "v":
-            couleur_choisie = "green"
-        elif t == "b":
-            couleur_choisie = "blue"
-        elif t == "j":
-            couleur_choisie = "yellow"
-        elif t == "m":
-            couleur_choisie = "brown"
-        elif t == "g":
-            couleur_choisie = "grey"
-        elif t== "o":
-            couleur_choisie = "orange"
-        elif t== "l":
-            couleur_choisie = "purple"
-        elif t== "p":
-            couleur_choisie = "pink"
-        elif t== "n":
-            couleur_choisie = "black"
-        elif t== "c":
-            animal_choisi = "chat"
-        elif t== "s":
-            animal_choisi = "souris"
-        elif t== "e":
-            animal_choisi= "vide"
-        elif t=="a":
-            jeton_choisi= "green"
-        elif t=="z":
-            jeton_choisi="grey"
-        elif t=="w":
-            jeton_choisi= "white"
+        if t in touches_couleurs:
+            couleur_choisie = touches_couleurs[t]
+        elif t in touches_animaux:
+            animal_choisi = touches_animaux[t]
+        elif t in touches_jetons:
+            jeton_choisi = touches_jetons[t]
         elif t=="f" and phase_du_jeu == "preparation....":
             if plateau.est_pret (5):
 
