@@ -105,13 +105,18 @@ class Carte:
         """Retourne la carte (elle a ete trouvee par le joueur)
 
         >>> carte = Carte("red", "chat")
+        >>> carte.ajouter_jetons("green")
+        True
+        >>> carte.ajouter_jetons("grey")
+        True
         >>> carte.retourner()
         >>> carte.retournee
         True
-        >>> carte.ajouter_jetons("green")
-        False
+        >>> carte.jetons
+        set()
         """
         self.retournee = True
+        self.jeton.clear()
 
 
 # ===================================================================================================================================================================
