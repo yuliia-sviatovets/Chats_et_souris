@@ -5,6 +5,8 @@ from fltk import *
 # CONSTANTES ET VARIABLES
 # ------------------------------------------------------------
 
+image_carte = {"chat": "chat.png", "souris": "souris.png"}
+
 touches_couleurs = {"r": "red", "v": "green", "b": "blue", "j": "yellow",
                     "m": "brown", "g": "grey", "o": "orange", "l": "purple",
                     "p": "pink", "n": "black"}
@@ -37,10 +39,12 @@ def dessine_palette():
     for i in range(len(listes_des_animeaux)):
         k= 200+i*200
         ep=2
-        if listes_des_animeaux[i]== animal_choisi:
+        nom = listes_des_animeaux[i]
+        if nom== animal_choisi:
             ep =6
         rectangle(k, 830,k+50,880, couleur = "black",remplissage="white",epaisseur= ep)
-        texte(k+25, 855, listes_des_animeaux[i],ancrage= "center", taille=12,couleur= "black")
+        if nom in image_carte:
+            image(k+25, 855, image_carte[nom], ancrage="center")
         
 
 def dessine_grille():
@@ -56,7 +60,8 @@ def dessine_grille():
             if carte is not None:
                 if carte.contenu != "vide":
                     if phase_du_jeu == "preparation...." or carte.retournee:
-                        texte(x + 40, y + 40, carte.contenu, ancrage="center", taille=14, couleur="black")
+                        if carte.contenu in image_carte:
+                            image(x +40, y+40, image_carte[carte.contenu], ancrage="center")
                 decalage = 0
                 for jeton in carte.jetons:
                     cercle(x + 15 + decalage, y + 65, 8, couleur="black", remplissage=jeton)
