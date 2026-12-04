@@ -1,29 +1,35 @@
+import random
 from dataclasses import dataclass, field
-from random import Random
-from typing import Literal
+from enum import StrEnum
 
 # ===================================================================================================================================================================
 # CONSTANTES ET TYPES
 # ===================================================================================================================================================================
 
-Contenu = Literal["vide", "chat", "souris"]
-Jeton = Literal["green", "grey", "white"]
 
-JETONS_AUTORISES = ["green", "grey", "white"]
+class Contenu(StrEnum):
+    VIDE = "vide"
+    CHAT = "chat"
+    SOURIS = "souris"
 
-# couleurs pour les cartes
-COULEURS_DISPONIBLES = [
-    "red",
-    "blue",
-    "yellow",
-    "green",
-    "purple",
-    "orange",
-    "pink",
-    "grey",
-    "brown",
-    "black",
-]
+
+class Jeton(StrEnum):
+    GREEN = "green"
+    GRAY = "gray"
+    WHITE = "white"
+
+
+class Couleur(StrEnum):
+    RED = "red"
+    BLUE = "blue"
+    YELLOW = "yellow"
+    GREEN = "green"
+    PURPLE = "purple"
+    ORANGE = "orange"
+    PINK = "pink"
+    GREY = "grey"
+    BROWN = "brown"
+    BLACK = "black"
 
 
 # ===================================================================================================================================================================
@@ -35,11 +41,11 @@ COULEURS_DISPONIBLES = [
 class Carte:
     """Represente une carte du jeu"""
 
-    couleur: str
+    couleur: Couleur
     contenu: Contenu
     retournee: bool = False
-    jetons: [Jeton] = field(
-        default_factory=set
+    jetons: set[Jeton] = field(
+        default_factory=set[Jeton]
     )  # Ensemble des jetons de la carte, sans doublons
 
     def ajouter_jetons(self, jeton: Jeton) -> bool:
@@ -64,9 +70,6 @@ class Carte:
         """
 
         if self.retournee:
-            return False
-
-        if jeton not in JETONS_AUTORISES:
             return False
 
         if jeton in self.jetons:
@@ -116,7 +119,7 @@ class Carte:
         set()
         """
         self.retournee = True
-        self.jeton.clear()
+        self.jetons.clear()
 
 
 # ===================================================================================================================================================================
@@ -124,7 +127,7 @@ class Carte:
 # ===================================================================================================================================================================
 
 
-def couleur_aleatoire(generateur: [Random] = None) -> str:
+def couleur_aleatoire() -> Couleur:
     """Choisit une couleur aleatoire parmi les couleurs disponibles
 
     Args:
@@ -132,17 +135,12 @@ def couleur_aleatoire(generateur: [Random] = None) -> str:
 
     Returns:
         str: Une couleur choisie aleatoirement
-
-    >>> couleur_aleatoire(Random(1)) in COULEURS_DISPONIBLES
-    True
     """
-    if generateur is None:
-        generateur = Random()
 
-    return generateur.choice(COULEURS_DISPONIBLES)
+    return random.choice(list(Couleur))
 
 
-def creer_piles(nb_couleurs: int, generateur: [Random] = None) -> dict:
+def creer_piles(nb_couleurs: int) -> dict[Couleur, list[Carte]]:
     """Cree une pile de cartes pour chaque couleur choisie
 
     Args:
@@ -180,20 +178,17 @@ def creer_piles(nb_couleurs: int, generateur: [Random] = None) -> dict:
     if nb_couleurs < 3 or nb_couleurs > 5:
         raise ValueError("Le nombre de couleurs doit etre compris entre 3 et 5")
 
-    if generateur is None:
-        generateur = Random()
+    couleurs = random.sample(list(Couleur), nb_couleurs)
 
-    couleurs = generateur.sample(COULEURS_DISPONIBLES, nb_couleurs)
-
-    piles = {}
+    piles: dict[Couleur, list[Carte]] = {}
 
     for couleur in couleurs:
-        cartes = [Carte(couleur, "chat"), Carte(couleur, "souris")]
+        cartes = [Carte(couleur, Contenu.CHAT), Carte(couleur, Contenu.SOURIS)]
 
         for _ in range(nb_couleurs - 2):
-            cartes.append(Carte(couleur, "vide"))
+            cartes.append(Carte(couleur, Contenu.VIDE))
 
-        generateur.shuffle(cartes)
+        random.shuffle(cartes)
         piles[couleur] = cartes
 
     return piles
@@ -207,7 +202,7 @@ def creer_piles(nb_couleurs: int, generateur: [Random] = None) -> dict:
 class Plateau:
     """Represente le plateau de jeu sous forme de grille"""
 
-    def __init__(self, nb_lignes: int, nb_colonnes: [int] = None) -> None:
+    def __init__(self, nb_lignes: int, nb_colonnes: int | None = None) -> None:
         """Initialise un plateau vide
 
         Args:
@@ -245,7 +240,9 @@ class Plateau:
         self.nb_lignes = nb_lignes
         self.nb_colonnes = nb_colonnes
 
-        self.grille = [[None for _ in range(nb_colonnes)] for _ in range(nb_lignes)]
+        self.grille: list[list[Carte | None]] = [
+            [None for _ in range(nb_colonnes)] for _ in range(nb_lignes)
+        ]
 
     def position_valide(self, ligne: int, colonne: int) -> bool:
         """Verifie si une position appartient au plateau
@@ -269,7 +266,7 @@ class Plateau:
 
         return 0 <= ligne < self.nb_lignes and 0 <= colonne < self.nb_colonnes
 
-    def obtenir_carte(self, ligne: int, colonne: int) -> [Carte]:
+    def obtenir_carte(self, ligne: int, colonne: int) -> Carte | None:
         """Retourne la carte situee a une position donnee
 
         Args:
@@ -315,7 +312,7 @@ class Plateau:
         """
         return max(abs(ligne_1 - ligne_2), abs(colonne_1 - colonne_2)) == 1
 
-    def verifier_placement(self, carte: Carte, ligne: int, colonne: int) -> bool:
+    def verifier_placement(self, carte: Carte | None, ligne: int, colonne: int) -> bool:
         """Verifie si une carte peut etre placee a une position donnee
 
         Regles:
@@ -347,20 +344,16 @@ class Plateau:
         if self.grille[ligne][colonne] is not None:
             return False
 
-        if (
-            carte is None
-            or carte.couleur not in COULEURS_DISPONIBLES
-            or carte.contenu not in ("vide", "chat", "souris")
-        ):
+        if carte is None:
             return False
 
         cartes = [c for rangee in self.grille for c in rangee if c is not None]
         couleurs = {c.couleur for c in cartes}
         if carte.couleur not in couleurs and len(couleurs) >= self.nb_lignes:
             return False
-        if carte.contenu == "vide":
+        if carte.contenu == Contenu.VIDE:
             nb_vides = sum(
-                c.couleur == carte.couleur and c.contenu == "vide" for c in cartes
+                c.couleur == carte.couleur and c.contenu == Contenu.VIDE for c in cartes
             )
             if nb_vides >= self.nb_lignes - 2:
                 return False
@@ -374,16 +367,16 @@ class Plateau:
 
                 # Deux chats ne peuvent pas etre a la meme ligne ou colonne
                 if (
-                    carte.contenu == "chat"
-                    and carte_existante.contenu == "chat"
+                    carte.contenu == Contenu.CHAT
+                    and carte_existante.contenu == Contenu.CHAT
                     and (ligne == i or colonne == j)
                 ):
                     return False
 
                 # Deux souris ne peuvent pas partager une ligne ou une colonne
                 if (
-                    carte.contenu == "souris"
-                    and carte_existante.contenu == "souris"
+                    carte.contenu == Contenu.SOURIS
+                    and carte_existante.contenu == Contenu.SOURIS
                     and (ligne == i or colonne == j)
                 ):
                     return False
@@ -392,14 +385,15 @@ class Plateau:
                 if (
                     carte.couleur == carte_existante.couleur
                     and carte.contenu == carte_existante.contenu
-                    and carte.contenu in ("chat", "souris")
+                    and carte.contenu != Contenu.VIDE
                 ):
                     return False
 
                 # Le chat et la souris de meme couleur ne peuvent pas etre adjacents
                 if (
                     carte.couleur == carte_existante.couleur
-                    and {carte.contenu, carte_existante.contenu} == {"chat", "souris"}
+                    and {carte.contenu, carte_existante.contenu}
+                    == {Contenu.CHAT, Contenu.SOURIS}
                     and self.sont_adjacentes(ligne, colonne, i, j)
                 ):
                     return False
@@ -512,9 +506,9 @@ class Plateau:
         for couleur in couleurs:
             contenus = [c.contenu for c in cartes if c.couleur == couleur]
             if (
-                contenus.count("chat") != 1
-                or contenus.count("souris") != 1
-                or contenus.count("vide") != nb_couleurs - 2
+                contenus.count(Contenu.CHAT) != 1
+                or contenus.count(Contenu.SOURIS) != 1
+                or contenus.count(Contenu.VIDE) != nb_couleurs - 2
             ):
                 return False
         return True
