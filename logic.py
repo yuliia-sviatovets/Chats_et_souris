@@ -1,34 +1,22 @@
+import modele
+
 ANNONCES_VALIDES = ("chat", "souris", "vide")
 
 
-def joueur_suivant(joueur_actuel, nb_joueurs):
-    """Retourne le numero du prochain joueur proposant un defi (1 a nb_joueurs)."""
+def joueur_suivant(joueur_actuel: int, nb_joueurs: int) -> int:
     if nb_joueurs <= 1:
         return 1
-    return (joueur_actuel % nb_joueurs) + 1
+    if joueur_actuel >= nb_joueurs:
+        return 1
+    return joueur_actuel + 1
 
 
-def _dimensions_plateau(plateau, taille=None):
-    """Recupere (nb_lignes, nb_colonnes) du plateau de maniere compatible."""
-    if taille is not None:
-        return taille, taille
-    nb_l = getattr(plateau, "nb_lignes", None)
-    nb_c = getattr(plateau, "nb_colonnes", None)
-    if nb_l is not None and nb_c is not None:
-        return nb_l, nb_c
-    if nb_l is not None:
-        return nb_l, nb_l
-    return 5, 5
-
-
-def devoile_depart(plateau, taille=None):
-    """Revele un chat et une souris au debut du defi."""
-    nb_l, nb_c = _dimensions_plateau(plateau, taille)
+def devoile_depart(plateau: modele.Plateau) -> list:
     devoiles = []
     for animal in ("chat", "souris"):
         trouve = False
-        for l in range(nb_l):
-            for c in range(nb_c):
+        for l in range(plateau.nb_lignes):
+            for c in range(plateau.nb_colonnes):
                 carte = plateau.obtenir_carte(l, c)
                 if (
                     not trouve
@@ -42,13 +30,11 @@ def devoile_depart(plateau, taille=None):
     return devoiles
 
 
-def compte_animaux(plateau, taille=None):
-    """Retourne (animaux_trouves, total_animaux) sur le plateau."""
-    nb_l, nb_c = _dimensions_plateau(plateau, taille)
+def compte_animaux(plateau: modele.Plateau) -> tuple[int, int]:
     trouves = 0
     total = 0
-    for l in range(nb_l):
-        for c in range(nb_c):
+    for l in range(plateau.nb_lignes):
+        for c in range(plateau.nb_colonnes):
             carte = plateau.obtenir_carte(l, c)
             if carte is not None and carte.contenu != "vide":
                 total += 1
@@ -57,9 +43,10 @@ def compte_animaux(plateau, taille=None):
     return trouves, total
 
 
-def valider_selection(plateau, l, c, annonce=None):
-    """Verifie si une case non retournee et eventuellement une annonce sont valides."""
-    if annonce is not None and annonce not in ANNONCES_VALIDES:
+def valider_selection(
+    plateau: modele.Plateau, l: int, c: int, annonce: str
+) -> tuple[bool, str]:
+    if annonce not in ANNONCES_VALIDES:
         return False, "annonce_invalide"
 
     carte = plateau.obtenir_carte(l, c)
@@ -71,8 +58,7 @@ def valider_selection(plateau, l, c, annonce=None):
     return True, "ok"
 
 
-def joue_carte(plateau, l, c, annonce):
-    """Retourne la carte (l, c) et compare son contenu a l'annonce ('chat', 'souris', 'vide')."""
+def joue_carte(plateau: modele.Plateau, l: int, c: int, annonce: str) -> str:
     valide, raison = valider_selection(plateau, l, c, annonce)
     if not valide:
         if raison == "annonce_invalide":
@@ -86,8 +72,7 @@ def joue_carte(plateau, l, c, annonce):
     return "fausse"
 
 
-def bascule_jeton(plateau, l, c, jeton):
-    """Ajoute ou retire un jeton sur une carte non retournee."""
+def bascule_jeton(plateau: modele.Plateau, l: int, c: int, jeton: modele.Jeton) -> bool:
     carte = plateau.obtenir_carte(l, c)
     if carte is None or carte.retournee:
         return False
@@ -97,18 +82,20 @@ def bascule_jeton(plateau, l, c, jeton):
     return carte.ajouter_jetons(jeton)
 
 
-def fin_de_partie(plateau, vies, taille=None):
-    """Retourne 'perdu' si plus de vies, 'gagne' si tous les animaux sont trouves, sinon None."""
+def fin_de_partie(plateau: modele.Plateau, vies: int) -> str | None:
     if vies <= 0:
         return "perdu"
-    trouves, total = compte_animaux(plateau, taille)
+    trouves, total = compte_animaux(plateau)
     if total > 0 and trouves == total:
         return "gagne"
     return None
 
 
-def points(resultat, vies_restantes, vies_initiales, nb_equipe):
-    """Retourne (points_equipe, points_createur_defi) selon les regles officielles."""
+def points(
+    resultat: str, vies_restantes: int, vies_initiales: int, nb_equipe: int
+) -> tuple[int, int]:
     if resultat == "gagne":
         return vies_restantes, 0
-    return 0, vies_initiales * nb_equipe
+    if resultat == "perdu":
+        return 0, vies_initiales * nb_equipe
+    raise ValueError("resultat doit etre 'gagne' ou 'perdu'")

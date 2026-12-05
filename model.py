@@ -505,11 +505,7 @@ class Plateau:
             return False
         for couleur in couleurs:
             contenus = [c.contenu for c in cartes if c.couleur == couleur]
-            if (
-                contenus.count(Contenu.CHAT) != 1
-                or contenus.count(Contenu.SOURIS) != 1
-                or contenus.count(Contenu.VIDE) != nb_couleurs - 2
-            ):
+            if contenus.count(Contenu.CHAT) != 1 or contenus.count(Contenu.SOURIS) != 1:
                 return False
         return True
 

@@ -80,16 +80,17 @@ def dessine_grille():
                 fond = carte.couleur
             rectangle(x, y, x + 80, y + 80, couleur="black", remplissage=fond)
             if carte is not None:
-                if carte.contenu != "vide":
-                    if phase_du_jeu == "preparation...." or carte.retournee:
-                        texte(
-                            x + 40,
-                            y + 40,
-                            carte.contenu,
-                            ancrage="center",
-                            taille=14,
-                            couleur="black",
-                        )
+                if carte.contenu != "vide" and (
+                    phase_du_jeu == "preparation...." or carte.retournee
+                ):
+                    texte(
+                        x + 40,
+                        y + 40,
+                        carte.contenu,
+                        ancrage="center",
+                        taille=14,
+                        couleur="black",
+                    )
                 decalage = 0
                 for jeton in carte.jetons:
                     cercle(
