@@ -78,7 +78,9 @@ def dessine_grille():
                     cercle(x + 15 + decalage, y + 65, 8, couleur="black", remplissage=jeton)
                     decalage += 25
     dessine_scores()
-
+#------------------------------------------------------------
+#  dessine le menu 
+#------------------------------------------------------------
 
 def dessine_menu():
     efface_tout()
@@ -92,7 +94,16 @@ def dessine_menu():
     rectangle(400, 600, 600, 650, couleur="black", remplissage="lightgreen")
     texte(500, 625, "CONTINUER", ancrage="center", taille=15, couleur="black")
 
-
+def dessine_fin(gagne):
+    efface_tout()
+    if gagne:
+        texte(500, 150, "BRAVO, vous avez gagné !", ancrage="center", taille=20, couleur="green")
+    else:
+        texte(500, 150, "vous avez perdu!", ancrage="center", taille=20, couleur="red")
+    texte(500, 250, "il vous reste " + str(vies) + " vies", ancrage="center", taille=20, couleur="black")
+    texte(500, 300, "score des batisseurs :" + str(scores[0]), ancrage="center", taille=20, couleur="black")
+    texte(500, 350, "score des chercheurs :" + str(scores[1]), ancrage="center", taille=20, couleur="black")
+    
 # ------------------------------------------------------------
 # BOUCLE PRINCIPALE
 # ------------------------------------------------------------
