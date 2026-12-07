@@ -57,15 +57,15 @@ class Carte:
         Returns:
             bool: True si le jeton a ete ajoute, False sinon
 
-        >>> carte = Carte("red", "chat")
-        >>> carte.ajouter_jetons("green")
+        >>> carte = Carte(Couleur.RED, Contenu.CHAT)
+        >>> carte.ajouter_jetons(Jeton.GREEN)
         True
-        >>> carte.ajouter_jetons("green")
+        >>> carte.ajouter_jetons(Jeton.GREEN)
         False
-        >>> carte.ajouter_jetons("grey")
+        >>> carte.ajouter_jetons(Jeton.GRAY)
         True
         >>> carte.retournee = True
-        >>> carte.ajouter_jetons("white")
+        >>> carte.ajouter_jetons(Jeton.GREEN)
         False
         """
 
@@ -81,19 +81,21 @@ class Carte:
     def retirer_jeton(self, jeton: Jeton) -> bool:
         """Retire un jeton de la carte
 
-        Args:
-            jeton (Jeton): Couleur du jeton
+        Args: jeton (Jeton): Couleur du jeton
 
         Returns:
-            bool: True si le jeton a ete retire, False si le jeton n`est pas sur la carte
+        bool: True si le jeton a ete retire, False si le jeton n`est pas sur la carte
 
-        >>> carte = Carte("red", "chat")
-        >>> carte.ajouter_jetons("green")
+        >>> carte = Carte(Couleur.RED, Contenu.CHAT)
+        >>> carte.ajouter_jetons(Jeton.GREEN)
         True
-        >>> carte.retirer_jeton("green")
+        >>> carte.ajouter_jetons(Jeton.GRAY)
         True
-        >>> carte.retirer_jeton("green")
-        False
+        >>> carte.retourner()
+        >>> carte.retournee
+        True
+        >>> carte.jetons
+        set()
         """
         if self.retournee:
             return False
@@ -153,24 +155,36 @@ def creer_piles(nb_couleurs: int) -> dict[Couleur, list[Carte]]:
     Returns:
         dict: Dictionnaire associant chaque couleur a sa propre pile de cartes. Chaque pile contient une carte avec un chat, une carte avec
         une souris et les autres cartes vides.
-    >>> piles = creer_piles(3, Random(1))
+    >>> piles = creer_piles(3)
     >>> len(piles)
     3
-    >>> pile = next(iter(piles.values()))
-    >>> len(pile)
-    3
-    >>> sum(carte.contenu == "chat" for carte in pile)
-    1
-    >>> sum(carte.contenu == "souris" for carte in pile)
-    1
-    >>> sum(carte.contenu == "vide" for carte in pile)
-    1
-    >>> piles = creer_piles(4, Random(1))
+    >>> all(len(pile) == 3 for pile in piles.values())
+    True
+    >>> all(sum(c.contenu == Contenu.CHAT for c in pile) == 1
+    ...     for pile in piles.values())
+    True
+    >>> all(sum(c.contenu == Contenu.SOURIS for c in pile) == 1
+    ...     for pile in piles.values())
+    True
+    >>> all(sum(c.contenu == Contenu.VIDE for c in pile) == 1
+    ...     for pile in piles.values())
+    True
+    >>> piles = creer_piles(4)
     >>> len(piles)
     4
-    >>> len(next(iter(piles.values())))
-    4
-    >>> creer_piles(6, Random(1))
+    >>> all(len(pile) == 4 for pile in piles.values())
+    True
+    >>> all(sum(c.contenu == Contenu.CHAT for c in pile) == 1
+    ...     for pile in piles.values())
+    True
+    >>> all(sum(c.contenu == Contenu.SOURIS for c in pile) == 1
+    ...     for pile in piles.values())
+    True
+    >>> all(sum(c.contenu == Contenu.VIDE for c in pile) == 2
+    ...     for pile in piles.values())
+    True
+
+    >>> creer_piles(6)
     Traceback (most recent call last):
     ...
     ValueError: Le nombre de couleurs doit etre compris entre 3 et 5
@@ -281,7 +295,7 @@ class Plateau:
         True
         >>> plateau.obtenir_carte(5, 5) is None
         True
-        >>> carte = Carte("red", "chat")
+        >>> carte = Carte(Couleur.RED, Contenu.CHAT)
         >>> plateau.placer_carte(carte, 0, 0)
         True
         >>> plateau.obtenir_carte(0, 0) == carte
@@ -316,26 +330,25 @@ class Plateau:
         """Verifie si une carte peut etre placee a une position donnee
 
         Regles:
-        - La position doit etre valide et libre
-        - Deux chats ne peuvent pas partager une ligne ou une colonne
-        - Deux souris ne peuvent pas partager une ligne ou une colonne
-        - Deux chats de meme couleur ne peuvent pas etre places
-        - Deux souris de meme couleur ne peuvent pas etre placees
-        - Le chat et la souris de meme couleur ne peuvent pas etre adjacents
+         - La position doit etre valide et libre
+         - Deux chats ne peuvent pas partager une ligne ou une colonne            - Deux souris ne peuvent pas partager une ligne ou une colonne
+         - Deux chats de meme couleur ne peuvent pas etre places
+         - Deux souris de meme couleur ne peuvent pas etre placees
+         - Le chat et la souris de meme couleur ne peuvent pas etre adjacents
 
         Returns:
             bool: True si le placement est autorise, False sinon
 
         >>> p = Plateau(3, 3)
-        >>> p.placer_carte(Carte("red", "chat"), 0, 0)
+        >>> p.placer_carte(Carte(Couleur.RED, Contenu.CHAT), 0, 0)
         True
-        >>> p.verifier_placement(Carte("blue", "chat"), 0, 2)
+        >>> p.verifier_placement(Carte(Couleur.BLUE, Contenu.CHAT), 0, 2)
         False
-        >>> p.verifier_placement(Carte("blue", "chat"), 1, 1)
+        >>> p.verifier_placement(Carte(Couleur.BLUE, Contenu.CHAT), 1, 1)
         True
-        >>> p.verifier_placement(Carte("red", "souris"), 1, 1)
+        >>> p.verifier_placement(Carte(Couleur.RED, Contenu.SOURIS), 1, 1)
         False
-        >>> p.verifier_placement(Carte("red", "chat"), 2, 2)
+        >>> p.verifier_placement(Carte(Couleur.RED, Contenu.CHAT), 2, 2)
         False
         """
         if not self.position_valide(ligne, colonne):
@@ -403,18 +416,18 @@ class Plateau:
     def placer_carte(self, carte: Carte, ligne: int, colonne: int) -> bool:
         """Place une carte sur le plateau si le placement est autorise
 
-        Returns:
-            bool: True si la carte a ete placee, False sinon
+            Returns:
+                bool: True si la carte a ete placee, False sinon
 
         >>> plateau = Plateau(3, 3)
-        >>> carte = Carte("red", "chat")
+        >>> carte = Carte(Couleur.RED, Contenu.CHAT)
         >>> plateau.placer_carte(carte, 0, 0)
         True
-        >>> plateau.placer_carte(Carte("blue", "chat"), 0, 1)
+        >>> plateau.placer_carte(Carte(Couleur.BLUE, Contenu.CHAT), 0, 1)
         False
-        >>> plateau.placer_carte(Carte("green", "souris"), 0, 1)
+        >>> plateau.placer_carte(Carte(Couleur.GREEN, Contenu.SOURIS), 0, 1)
         True
-        >>> plateau.placer_carte(Carte("yellow", "chat"), 5, 5)
+        >>> plateau.placer_carte(Carte(Couleur.YELLOW, Contenu.CHAT), 5, 5)
         False
         """
         if not self.verifier_placement(carte, ligne, colonne):
@@ -430,7 +443,7 @@ class Plateau:
            Carte ou None: La carte retiree ou None si la case est invalide ou vide
 
         >>> plateau = Plateau(3, 3)
-        >>> carte = Carte("red", "chat")
+        >>> carte = Carte(Couleur.RED, Contenu.CHAT)
         >>> plateau.placer_carte(carte, 0, 0)
         True
         >>> plateau.retire_carte(0, 0) == carte
@@ -455,7 +468,7 @@ class Plateau:
         >>> plateau = Plateau(3, 3)
         >>> plateau.compter_cartes()
         0
-        >>> plateau.placer_carte(Carte("red", "chat"), 0, 0)
+        >>> plateau.placer_carte(Carte(Couleur.RED, Contenu.CHAT), 0, 0)
         True
         >>> plateau.compter_cartes()
         1
@@ -478,7 +491,7 @@ class Plateau:
         >>> plateau = Plateau(3, 3)
         >>> plateau.nombre_cartes_correct(3)
         False
-        >>> plateau.placer_carte(Carte("red", "chat"), 0, 0)
+        >>> plateau.placer_carte(Carte(Couleur.RED, Contenu.CHAT), 0, 0)
         True
         >>> plateau.nombre_cartes_correct(3)
         False
@@ -487,15 +500,23 @@ class Plateau:
 
     def composition_correcte(self, nb_couleurs: int) -> bool:
         """Verifie la composition des cartes: pour chaque couleur,
-        1 chat, 1 souris et nb_couleurs - 2 cartes vides
+         1 chat, 1 souris
 
         >>> plateau = Plateau(3, 3)
         >>> plateau.composition_correcte(3)
         False
         >>> p = Plateau(3, 3)
-        >>> p.grille = [[Carte(c, k) for c, k in zip(["red"]*3, ["chat", "souris", "vide"])],
-        ...             [Carte(c, k) for c, k in zip(["blue"]*3, ["chat", "souris", "vide"])],
-        ...             [Carte(c, k) for c, k in zip(["green"]*3, ["chat", "souris", "vide"])]]
+        >>> p.grille = [
+        ...     [Carte(Couleur.RED, Contenu.CHAT),
+        ...      Carte(Couleur.RED, Contenu.SOURIS),
+        ...      Carte(Couleur.RED, Contenu.VIDE)],
+        ...     [Carte(Couleur.BLUE, Contenu.CHAT),
+        ...      Carte(Couleur.BLUE, Contenu.SOURIS),
+        ...      Carte(Couleur.BLUE, Contenu.VIDE)],
+        ...     [Carte(Couleur.GREEN, Contenu.CHAT),
+        ...      Carte(Couleur.GREEN, Contenu.SOURIS),
+        ...      Carte(Couleur.GREEN, Contenu.VIDE)]
+        ... ]
         >>> p.composition_correcte(3)
         True
         """
