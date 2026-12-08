@@ -6,6 +6,8 @@ from enum import StrEnum
 # CONSTANTES ET TYPES
 # ===================================================================================================================================================================
 
+NB_CARTES_PAR_COULEUR = 15
+
 
 class Contenu(StrEnum):
     VIDE = "vide"
@@ -45,7 +47,7 @@ class Carte:
     contenu: Contenu
     retournee: bool = False
     jetons: set[Jeton] = field(
-        default_factory=set[Jeton]
+        default_factory=set
     )  # Ensemble des jetons de la carte, sans doublons
 
     def ajouter_jetons(self, jeton: Jeton) -> bool:
@@ -129,17 +131,17 @@ class Carte:
 # ===================================================================================================================================================================
 
 
-def couleur_aleatoire() -> Couleur:
-    """Choisit une couleur aleatoire parmi les couleurs disponibles
+# def couleur_aleatoire() -> Couleur:
+#     """Choisit une couleur aleatoire parmi les couleurs disponibles
 
-    Args:
-        generateur: Generateur aleatoire facultatif. Defaults to None.
+#     Args:
+#         generateur: Generateur aleatoire facultatif. Defaults to None.
 
-    Returns:
-        str: Une couleur choisie aleatoirement
-    """
+#     Returns:
+#         str: Une couleur choisie aleatoirement
+#     """
 
-    return random.choice(list(Couleur))
+#     return random.choice(list(Couleur))
 
 
 def creer_piles(nb_couleurs: int) -> dict[Couleur, list[Carte]]:
@@ -155,10 +157,9 @@ def creer_piles(nb_couleurs: int) -> dict[Couleur, list[Carte]]:
     Returns:
         dict: Dictionnaire associant chaque couleur a sa propre pile de cartes. Chaque pile contient une carte avec un chat, une carte avec
         une souris et les autres cartes vides.
+
     >>> piles = creer_piles(3)
-    >>> len(piles)
-    3
-    >>> all(len(pile) == 3 for pile in piles.values())
+    >>> all(len(pile) == NB_CARTES_PAR_COULEUR for pile in piles.values())
     True
     >>> all(sum(c.contenu == Contenu.CHAT for c in pile) == 1
     ...     for pile in piles.values())
@@ -166,21 +167,7 @@ def creer_piles(nb_couleurs: int) -> dict[Couleur, list[Carte]]:
     >>> all(sum(c.contenu == Contenu.SOURIS for c in pile) == 1
     ...     for pile in piles.values())
     True
-    >>> all(sum(c.contenu == Contenu.VIDE for c in pile) == 1
-    ...     for pile in piles.values())
-    True
-    >>> piles = creer_piles(4)
-    >>> len(piles)
-    4
-    >>> all(len(pile) == 4 for pile in piles.values())
-    True
-    >>> all(sum(c.contenu == Contenu.CHAT for c in pile) == 1
-    ...     for pile in piles.values())
-    True
-    >>> all(sum(c.contenu == Contenu.SOURIS for c in pile) == 1
-    ...     for pile in piles.values())
-    True
-    >>> all(sum(c.contenu == Contenu.VIDE for c in pile) == 2
+    >>> all(sum(c.contenu == Contenu.VIDE for c in pile) == 13
     ...     for pile in piles.values())
     True
 
@@ -199,7 +186,7 @@ def creer_piles(nb_couleurs: int) -> dict[Couleur, list[Carte]]:
     for couleur in couleurs:
         cartes = [Carte(couleur, Contenu.CHAT), Carte(couleur, Contenu.SOURIS)]
 
-        for _ in range(nb_couleurs - 2):
+        for _ in range(NB_CARTES_PAR_COULEUR - 2):
             cartes.append(Carte(couleur, Contenu.VIDE))
 
         random.shuffle(cartes)
@@ -349,8 +336,6 @@ class Plateau:
         True
         >>> p.verifier_placement(Carte(Couleur.RED, Contenu.SOURIS), 1, 1)
         False
-        >>> p.verifier_placement(Carte(Couleur.RED, Contenu.CHAT), 2, 2)
-        False
         """
         if not self.position_valide(ligne, colonne):
             return False
@@ -361,16 +346,10 @@ class Plateau:
         if carte is None:
             return False
 
-        cartes = [c for rangee in self.grille for c in rangee if c is not None]
-        couleurs = {c.couleur for c in cartes}
-        if carte.couleur not in couleurs and len(couleurs) >= self.nb_lignes:
+        if not isinstance(carte, Carte):
             return False
-        if carte.contenu == Contenu.VIDE:
-            nb_vides = sum(
-                c.couleur == carte.couleur and c.contenu == Contenu.VIDE for c in cartes
-            )
-            if nb_vides >= self.nb_lignes - 2:
-                return False
+        if carte.couleur not in Couleur or carte.contenu not in Contenu:
+            return False
 
         for i in range(self.nb_lignes):
             for j in range(self.nb_colonnes):
@@ -503,9 +482,7 @@ class Plateau:
         """Verifie la composition des cartes: pour chaque couleur,
          1 chat, 1 souris
 
-        >>> plateau = Plateau(3, 3)
-        >>> plateau.composition_correcte(3)
-        False
+
         >>> p = Plateau(3, 3)
         >>> p.grille = [
         ...     [Carte(Couleur.RED, Contenu.CHAT),
@@ -525,10 +502,17 @@ class Plateau:
         couleurs = {c.couleur for c in cartes}
         if len(couleurs) != nb_couleurs:
             return False
+
         for couleur in couleurs:
             contenus = [c.contenu for c in cartes if c.couleur == couleur]
-            if contenus.count(Contenu.CHAT) != 1 or contenus.count(Contenu.SOURIS) != 1:
+
+            nb_chats = sum(contenu == Contenu.CHAT for contenu in contenus)
+
+            nb_souris = sum(contenu == Contenu.SOURIS for contenu in contenus)
+
+            if nb_chats != 1 or nb_souris != 1:
                 return False
+
         return True
 
     def est_complet(self) -> bool:

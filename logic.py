@@ -13,12 +13,86 @@ ANNONCES_VALIDES = (Contenu.CHAT, Contenu.SOURIS, Contenu.VIDE)
 # ===================================================================
 
 
-# def joueur_suivant(joueur_actuel: int, nb_joueurs: int) -> int:
-#     if nb_joueurs <= 1:
-#         return 1
-#     if joueur_actuel >= nb_joueurs:
-#         return 1
-#     return joueur_actuel + 1
+def repartir_joueurs(
+    joueurs: list[str], mode: str, equipe_proposante: list[str] | None = None
+) -> tuple[list[str], list[str]]:
+
+    if len(joueurs) < 2:
+        raise ValueError("IL faut au moins 2 joueurs")
+
+    if len(joueurs) != len(set(joueurs)):
+        raise ValueError("Les noms doivent etre uniques")
+
+    taille = len(joueurs) // 2
+
+    if mode == "aleatoire":
+        repartir_joueurs = joueurs[:]
+
+        if len(joueurs) % 2 == 1:
+            dernier_joueur = repartir_joueurs.pop()
+        else:
+            dernier_joueur = None
+
+        random.shuffle(repartir_joueurs)
+
+        equipe_proposante = repartir_joueurs[:taille]
+        equipe_challengers = repartir_joueurs[taille:]
+
+        if dernier_joueur is not None:
+            equipe_challengers.append(dernier_joueur)
+
+    elif mode == "manuel":
+        if equipe_proposante is None:
+            raise ValueError("Il faut choisir la premiere equipe")
+
+        if len(equipe_proposante) != taille:
+            raise ValueError("Le nombre de joueurs est incorrect")
+
+        if len(equipe_proposante) != len(set(equipe_proposante)):
+            raise ValueError("Un jouer ne peut pqs etre choisi deux fois")
+
+        for joueur in equipe_proposante:
+            if joueur not in joueurs:
+                raise ValueError("Ce joueur n`existe pas")
+
+        if len(joueurs) % 2 == 1 and joueurs[-1] in equipe_proposante:
+            raise ValueError("Le dernier jouere doit chercher les animaux")
+
+        equipe_proposante = equipe_proposante[:]
+        equipe_challengers = []
+
+        for joueur in joueurs:
+            if joueur not in equipe_proposante:
+                equipe_challengers.append(joueur)
+
+    else:
+        raise ValueError("Mode inconnu")
+
+    return equipe_proposante, equipe_challengers
+
+
+# ==================================================================
+# JOUEUR SUIVANT
+# ==================================================================
+
+
+def joueur_suivant(joueur_actuel: int, joueur_suivant: int, joueurs: list[str]) -> str:
+
+    if len(joueurs) == 0:
+        raise ValueError("L`equipe esy vide")
+
+    if joueur_actuel not in joueurs:
+        raise ValueError("Ce joueur n'appartient pas a l'equipe")
+
+    indice: int = joueurs.index(joueur_actuel)
+    indice_suivant: int = (indice + 1) % len(joueurs)
+
+    return joueurs[indice_suivant]
+
+
+# =============================================================
+# DEBUT DU DEFI
+# ==========================================================
 
 
 # def devoile_depart(plateau: model.Plateau) -> list:
