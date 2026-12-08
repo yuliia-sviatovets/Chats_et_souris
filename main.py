@@ -110,7 +110,7 @@ def dessine_fin(gagne):
     texte(500, 350, "score des chercheurs :" + str(scores[1]), ancrage="center", taille=20, couleur="black")
     #la c'est pour que le joueur puisse quitter le jeu 
 
-    rectangle (400, 600, 600, 650, couleur = "black", remplissage = " red")
+    rectangle (400, 600, 600, 650, couleur = "black", remplissage = "red")
     texte(500,625, "QUITTER", ancrage = "center", taille = 15, couleur = "black")
     #la cest pour que le joueur puisse recommencer le jeu 
 
