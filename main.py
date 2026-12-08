@@ -25,7 +25,11 @@ vies = 5
 phase_du_jeu = "menu"
 trouvee = 0
 
-
+#------------------------------------------------------------
+# les vies 
+#------------------------------------------------------------
+def dessine_vies():
+    texte(150,100,"vies:" +str(vies), ancrage = "center",taille = 15, couleur = "black")
 # ------------------------------------------------------------
 # SCORES
 # ------------------------------------------------------------
@@ -78,6 +82,7 @@ def dessine_grille():
                     cercle(x + 15 + decalage, y + 65, 8, couleur="black", remplissage=jeton)
                     decalage += 25
     dessine_scores()
+    dessine_vies()
 #------------------------------------------------------------
 #  dessine le menu 
 #------------------------------------------------------------
@@ -103,7 +108,37 @@ def dessine_fin(gagne):
     texte(500, 250, "il vous reste " + str(vies) + " vies", ancrage="center", taille=20, couleur="black")
     texte(500, 300, "score des batisseurs :" + str(scores[0]), ancrage="center", taille=20, couleur="black")
     texte(500, 350, "score des chercheurs :" + str(scores[1]), ancrage="center", taille=20, couleur="black")
-    
+    #la c'est pour que le joueur puisse quitter le jeu 
+
+    rectangle (400, 600, 600, 650, couleur = "black", remplissage = " red")
+    texte(500,625, "QUITTER", ancrage = "center", taille = 15, couleur = "black")
+    #la cest pour que le joueur puisse recommencer le jeu 
+
+    rectangle (400, 500, 600, 550, couleur = "black", remplissage = "lightblue")
+    texte(500,525, "RECOMMENCER", ancrage = "center", taille = 15 , couleur ="black")
+
+#------------------------------------------------------------
+# recommencer le jeu 
+#------------------------------------------------------------
+
+def recommencer_jeu():
+    global plateau, vies, phase_du_jeu, trouvee
+    plateau = Plateau(5,5)
+    vies =5
+    phase_du_jeu = "menu"
+    trouvee = 0
+    efface_tout()
+    dessine_grille()
+    dessine_palette()
+    dessine_vies()
+
+#------------------------------------------------------------
+# quitter le jeu a la fin 
+#------------------------------------------------------------
+
+def quitter_jeu():
+    ferme_fenetre()
+
 # ------------------------------------------------------------
 # BOUCLE PRINCIPALE
 # ------------------------------------------------------------
@@ -150,7 +185,7 @@ while True:
             efface_tout()
             dessine_grille()
             dessine_palette()
-        else:
+        elif phase_du_jeu in( "en cours de jeu....", "preparation...."):
             colonne = (x - marge) // 80
             ligne = (y - marge) // 80
             if 0 <= ligne < 5 and 0 <= colonne < 5:
@@ -172,20 +207,25 @@ while True:
                         if vies == 0:
                             phase_du_jeu = "fin"
                             calcule_scores(False)
+                            dessine_fin( False)
+
                         elif trouvee == 10:
                             phase_du_jeu = "fin"
                             calcule_scores(True)
-                        efface_tout()
-                        dessine_grille()
-                        if vies == 0:
-                            texte(300, 200, "vous avez perdu!", ancrage="center", taille=20, couleur="red")
-                        elif trouvee == 10:
-                            texte(300, 200, "BRAVO, vous avez gagné !", ancrage="center", taille=20, couleur="green")
-                        elif juste:
-                            texte(300, 200, "Bravo ! ou coup de chance!", ancrage="center", taille=20, couleur="green")
+                            dessine_fin(True)
                         else:
-                            texte(300, 200, "une prochaine fois peut-être !", ancrage="center", taille=20, couleur="red")
-                        texte(300, 250, "il vous reste " + str(vies) + " vies", ancrage="center", taille=20, couleur="black")
+                            efface_tout()
+                            dessine_grille()
+                            if vies == 0:
+                                texte(300, 200, "vous avez perdu!", ancrage="center", taille=20, couleur="red")
+                            elif trouvee == 10:
+                                texte(300, 200, "BRAVO, vous avez gagné !", ancrage="center", taille=20, couleur="green")
+                            elif juste:
+                                texte(300, 200, "Bravo ! ou coup de chance!", ancrage="center", taille=20, couleur="green")
+                            else:
+                                texte(300, 200, "une prochaine fois peut-être !", ancrage="center", taille=20, couleur="red")
+                            texte(300, 250, "il vous reste " + str(vies) + " vies", ancrage="center", taille=20, couleur="black")
+
             elif phase_du_jeu == "preparation....":
                 for i in range(len(listes_des_couleurs)):
                     b = 200 + 60 * i
@@ -201,7 +241,12 @@ while True:
                         efface_tout()
                         dessine_grille()
                         dessine_palette()
-
+        elif phase_du_jeu == "fin":
+            if 400 <=x <= 600 and 600 <= y <= 650:
+                quitter_jeu()
+            elif 400 <=x <=600 and 500<= y<= 550:
+                recommencer_jeu()
+                
     # ----- clic droit (jetons) -----
     if type_ev(ev) == "ClicDroit":
         x = abscisse(ev)
