@@ -249,7 +249,7 @@ class Plateau:
                 "Le nombre de lignes et de colonnes doit etre compris entre 3 et 5"
             )
         if nb_lignes != nb_colonnes:
-            raise ValueError("Le plateau doit etre carre")
+            raise ValueError("Le plateau doit etre carre")  # a voir
 
         self.nb_lignes = nb_lignes
         self.nb_colonnes = nb_colonnes
@@ -331,7 +331,8 @@ class Plateau:
 
         Regles:
          - La position doit etre valide et libre
-         - Deux chats ne peuvent pas partager une ligne ou une colonne            - Deux souris ne peuvent pas partager une ligne ou une colonne
+         - Deux chats ne peuvent pas partager une ligne ou une colonne
+         - Deux souris ne peuvent pas partager une ligne ou une colonne
          - Deux chats de meme couleur ne peuvent pas etre places
          - Deux souris de meme couleur ne peuvent pas etre placees
          - Le chat et la souris de meme couleur ne peuvent pas etre adjacents
