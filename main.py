@@ -88,6 +88,21 @@ def dessine_grille():
     dessine_scores()
     dessine_vies()
 #------------------------------------------------------------
+# palettes pour les chercheurs 
+#------------------------------------------------------------
+def dessine_palette_chercheur():
+    taille= 70
+    X=800
+    Y=200
+    for i, animal in enumerate(listes_des_animeaux):
+        Y=200 +i * taille
+        X=800 
+        ep=4 if animal == animal_choisi else 1
+        rectangle(X, Y, X+ taille, Y + taille, couleur ="black",remplissage="white", epaisseur = ep)
+        if animal in image_carte:
+            image(X + taille//2, Y+taille//2, image_carte[listes_des_animeaux[i]], ancrage = "center" )
+        
+#------------------------------------------------------------
 #  dessine le menu 
 #------------------------------------------------------------
 
@@ -167,6 +182,7 @@ def valider_preparation():
                         fait = True
         efface_tout()
         dessine_grille()
+        dessine_palette_chercheur()
     else:
         texte(500, 140, "Complète d'abord toutes les cases de la grille !", ancrage="center", taille=16, couleur="red")
 
@@ -237,33 +253,45 @@ while True:
                         bouton_retourne_cartes()
 
         elif phase_du_jeu == "en cours de jeu....":
-            colonne = (x - 50) // 120
-            ligne = (y - 200) // 120
-            if 0 <= ligne < 5 and 0 <= colonne < 5:
-                carte_choisie = plateau.obtenir_carte(ligne, colonne)
-                if carte_choisie is not None and not carte_choisie.retournee:
-                    carte_choisie.retourner()
-                    juste = carte_choisie.contenu == animal_choisi
-                    if juste and animal_choisi != Contenu.VIDE:
-                        trouvee += 1
-                    if not juste:
-                        vies -= 1
-                    if vies == 0:
-                        phase_du_jeu = "fin"
-                        calcule_scores(False)
-                        dessine_fin(False)
-                    elif trouvee == 10:
-                        phase_du_jeu = "fin"
-                        calcule_scores(True)
-                        dessine_fin(True)
-                    else:
-                        efface_tout()
-                        dessine_grille()
-                        if juste:
-                            texte(350, 160, "BIEN VU CHAMPION ", ancrage="center", taille=20, couleur="green")
-                        else:
-                            texte(350, 160, "une prochaine fois peut-être !", ancrage="center", taille=20, couleur="red")
-                        
+            taille = 70  
+            X = 800  
+            for i, animal in enumerate(listes_des_animeaux):
+                Y = 200 + i * taille
+                if X <= x <= X + taille and Y <= y <= Y + taille:  
+                    animal_choisi = animal  
+                    efface_tout()  
+                    dessine_grille()
+                    dessine_palette_chercheur()  
+                    break  
+            else:  
+                colonne = (x - 50) // 120  
+                ligne = (y - 200) // 120
+
+                if 0 <= ligne < 5 and 0 <= colonne < 5: 
+                    carte_choisie = plateau.obtenir_carte(ligne, colonne)  
+                    if carte_choisie is not None and not carte_choisie.retournee:  
+                        carte_choisie.retourner()  
+                        juste = carte_choisie.contenu == animal_choisi  
+                        if juste and animal_choisi != Contenu.VIDE:  
+                            trouvee += 1  
+                        if not juste:  
+                            vies -= 1  
+                        if vies == 0:  
+                            phase_du_jeu = "fin"  
+                            calcule_scores(False)  
+                            dessine_fin(False)  
+                        elif trouvee == 10: 
+                            phase_du_jeu = "fin" 
+                            calcule_scores(True)  
+                            dessine_fin(True)  
+                        else:  #
+                            efface_tout()  
+                            dessine_grille()  
+                            dessine_palette_chercheur()  
+                            if juste: 
+                                texte(350, 160, "BIEN VU CHAMPION ", ancrage="center", taille=20, couleur="green")  # [CORRIGE / AJOUT]
+                            else:  
+                                texte(350, 160, "une prochaine fois peut-être !", ancrage="center", taille=20, couleur="red")  # [CORRIGE / AJOUT]
 
         elif phase_du_jeu == "fin":
             if 400 <= x <= 600 and 600 <= y <= 650:
@@ -286,6 +314,7 @@ while True:
                     carte_choisie.ajouter_jetons(jeton_choisi)
                 efface_tout()
                 dessine_grille()
+                dessine_palette_chercheur()
             
         if phase_du_jeu == "preparation...." and 0 <= ligne < 5 and 0 <= colonne < 5:
             plateau.retire_carte(ligne, colonne)
