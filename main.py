@@ -49,34 +49,38 @@ def dessine_scores():
 # AFFICHAGE
 # ------------------------------------------------------------
 def dessine_palette():
+    x= 600
+    y= 200
+    options = [Contenu.VIDE , Contenu.CHAT, Contenu.SOURIS]
+    taille = 60
     for i in range(len(listes_des_couleurs)):
-        b = 200 + i * 60
-        ep = 2
-        if listes_des_couleurs[i] == couleur_choisie:
-            ep = 6
-        rectangle(b, 750, b + 50, 810, couleur="black", remplissage=listes_des_couleurs[i], epaisseur=ep)
-    for i in range(len(listes_des_animeaux)):
-        k = 200 + i * 200
-        nom = listes_des_animeaux[i]
-        if nom in image_carte:
-            image(k + 25, 855, image_carte[nom], ancrage="center")
-
+        couleur = listes_des_couleurs[i]
+        y= 200 +i *60
+        for j in range (len(options)):
+            cont= options[j]
+            x= 800 +j *60
+            ep =2 if cont == animal_choisi else 1
+            rectangle(x, y, x+ taille, y+taille, couleur="black", remplissage = couleur ,epaisseur = ep)
+            if options[j] in image_carte:
+                image( x+ taille//2, y+taille//2, image_carte[options[j]], ancrage = "center" )
 
 def dessine_grille():
+    x_grille = 50
+    y_grille = 200
     for ligne in range(5):
         for colonne in range(5):
-            x = marge + colonne * 80
-            y = marge + ligne * 80
+            x = x_grille + colonne * 120
+            y = y_grille + ligne * 120
             carte = plateau.obtenir_carte(ligne, colonne)
             fond = "white"
             if carte is not None:
                 fond = carte.couleur
-            rectangle(x, y, x + 80, y + 80, couleur="black", remplissage=fond)
+            rectangle(x, y, x + 120, y + 120, couleur="black", remplissage=fond)
             if carte is not None:
                 if carte.contenu != Contenu.VIDE:
                     if phase_du_jeu == "preparation...." or carte.retournee:
                         if carte.contenu in image_carte:
-                            image(x + 40, y + 40, image_carte[carte.contenu], ancrage="center")
+                            image(x + 60, y + 60, image_carte[carte.contenu], ancrage="center")
                 decalage = 0
                 for jeton in carte.jetons:
                     cercle(x + 15 + decalage, y + 65, 8, couleur="black", remplissage=jeton)
@@ -177,6 +181,7 @@ while True:
                 texte(500, 200, "doucement champion! ton plateau a autant de trou qu'un gruyére", ancrage="center", taille=20, couleur="yellow")
 
     # ----- clic gauche -----
+    
     if type_ev(ev) == "ClicGauche":
         x = abscisse(ev)
         y = ordonnee(ev)
@@ -185,46 +190,65 @@ while True:
             efface_tout()
             dessine_grille()
             dessine_palette()
-        elif phase_du_jeu in( "en cours de jeu....", "preparation...."):
-            colonne = (x - marge) // 80
-            ligne = (y - marge) // 80
+
+        elif phase_du_jeu == "preparation....":
+            # 1) Clic sur la grille (50 à 650 en x, 200 à 800 en y, cases de 120)
+            colonne = (x - 50) // 120
+            ligne = (y - 200) // 120
             if 0 <= ligne < 5 and 0 <= colonne < 5:
-                if phase_du_jeu == "preparation....":
-                    nouvelle_carte = Carte(couleur_choisie, animal_choisi)
-                    plateau.placer_carte(nouvelle_carte, ligne, colonne)
+                nouvelle_carte = Carte(couleur_choisie, animal_choisi)
+                plateau.placer_carte(nouvelle_carte, ligne, colonne)
+                efface_tout()
+                dessine_grille()
+                dessine_palette()
+
+            # 2) Clic sur la palette (800 à 980 en x, 200 à 800 en y, cases de 60)
+            else:
+                options = [Contenu.VIDE, Contenu.CHAT, Contenu.SOURIS]
+                taille = 60
+                if 800 <= x < 800 + len(options) * taille and 200 <= y < 200 + len(listes_des_couleurs) * taille:
+                    j = (x - 800) // taille
+                    i = (y - 200) // taille
+                    couleur_choisie = listes_des_couleurs[i]
+                    animal_choisi = options[j]
                     efface_tout()
                     dessine_grille()
                     dessine_palette()
-                elif phase_du_jeu == "en cours de jeu....":
-                    carte_choisie = plateau.obtenir_carte(ligne, colonne)
-                    if carte_choisie is not None and not carte_choisie.retournee:
-                        carte_choisie.retourner()
-                        juste = carte_choisie.contenu == animal_choisi
-                        if juste and animal_choisi != Contenu.VIDE:
-                            trouvee += 1
-                        if not juste:
-                            vies -= 1
-                        if vies == 0:
-                            phase_du_jeu = "fin"
-                            calcule_scores(False)
-                            dessine_fin( False)
 
-                        elif trouvee == 10:
-                            phase_du_jeu = "fin"
-                            calcule_scores(True)
-                            dessine_fin(True)
+        elif phase_du_jeu == "en cours de jeu....":
+            colonne = (x - 50) // 120
+            ligne = (y - 200) // 120
+            if 0 <= ligne < 5 and 0 <= colonne < 5:
+                carte_choisie = plateau.obtenir_carte(ligne, colonne)
+                if carte_choisie is not None and not carte_choisie.retournee:
+                    carte_choisie.retourner()
+                    juste = carte_choisie.contenu == animal_choisi
+                    if juste and animal_choisi != Contenu.VIDE:
+                        trouvee += 1
+                    if not juste:
+                        vies -= 1
+                    if vies == 0:
+                        phase_du_jeu = "fin"
+                        calcule_scores(False)
+                        dessine_fin(False)
+                    elif trouvee == 10:
+                        phase_du_jeu = "fin"
+                        calcule_scores(True)
+                        dessine_fin(True)
+                    else:
+                        efface_tout()
+                        dessine_grille()
+                        if juste:
+                            texte(300, 200, "Bravo ! ou coup de chance!", ancrage="center", taille=20, couleur="green")
                         else:
-                            efface_tout()
-                            dessine_grille()
-                            if vies == 0:
-                                texte(300, 200, "vous avez perdu!", ancrage="center", taille=20, couleur="red")
-                            elif trouvee == 10:
-                                texte(300, 200, "BRAVO, vous avez gagné !", ancrage="center", taille=20, couleur="green")
-                            elif juste:
-                                texte(300, 200, "Bravo ! ou coup de chance!", ancrage="center", taille=20, couleur="green")
-                            else:
-                                texte(300, 200, "une prochaine fois peut-être !", ancrage="center", taille=20, couleur="red")
-                            texte(300, 250, "il vous reste " + str(vies) + " vies", ancrage="center", taille=20, couleur="black")
+                            texte(300, 200, "une prochaine fois peut-être !", ancrage="center", taille=20, couleur="red")
+                        texte(300, 250, "il vous reste " + str(vies) + " vies", ancrage="center", taille=20, couleur="black")
+
+        elif phase_du_jeu == "fin":
+            if 400 <= x <= 600 and 600 <= y <= 650:
+                quitter_jeu()
+            elif 400 <= x <= 600 and 500 <= y <= 550:
+                recommencer_jeu()
 
             elif phase_du_jeu == "preparation....":
                 for i in range(len(listes_des_couleurs)):
