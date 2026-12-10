@@ -152,7 +152,7 @@ def creer_piles(nb_couleurs: int) -> dict[Couleur, list[Carte]]:
         generateur (Optional[Random], optional): utilise pour melanger les cartes
 
     Raises:
-        ValueError: si le nombre de couleurs est moins que 3 ou plus que 5
+        ValueError: si le nombre de couleurs est moins que 3 ou plus que 8
 
     Returns:
         dict: Dictionnaire associant chaque couleur a sa propre pile de cartes. Chaque pile contient une carte avec un chat, une carte avec
@@ -171,13 +171,13 @@ def creer_piles(nb_couleurs: int) -> dict[Couleur, list[Carte]]:
     ...     for pile in piles.values())
     True
 
-    >>> creer_piles(6)
+    >>> creer_piles(10)
     Traceback (most recent call last):
     ...
-    ValueError: Le nombre de couleurs doit etre compris entre 3 et 5
+    ValueError: Le nombre de couleurs doit etre compris entre 3 et 8
     """
-    if nb_couleurs < 3 or nb_couleurs > 5:
-        raise ValueError("Le nombre de couleurs doit etre compris entre 3 et 5")
+    if nb_couleurs < 3 or nb_couleurs > 8:
+        raise ValueError("Le nombre de couleurs doit etre compris entre 3 et 8")
 
     couleurs = random.sample(list(Couleur), nb_couleurs)
 
@@ -225,15 +225,15 @@ class Plateau:
         >>> Plateau(2, 4)
         Traceback (most recent call last):
         ...
-        ValueError: Le nombre de lignes et de colonnes doit etre compris entre 3 et 5
+        ValueError: Le nombre de lignes et de colonnes doit etre compris entre 3 et 8
         """
 
         if nb_colonnes is None:
             nb_colonnes = nb_lignes
 
-        if nb_lignes < 3 or nb_colonnes < 3 or nb_lignes > 5 or nb_colonnes > 5:
+        if nb_lignes < 3 or nb_colonnes < 3 or nb_lignes > 8 or nb_colonnes > 8:
             raise ValueError(
-                "Le nombre de lignes et de colonnes doit etre compris entre 3 et 5"
+                "Le nombre de lignes et de colonnes doit etre compris entre 3 et 8"
             )
         if nb_lignes != nb_colonnes:
             raise ValueError("Le plateau doit etre carre")  # a voir
