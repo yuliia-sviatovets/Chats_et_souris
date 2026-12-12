@@ -1,5 +1,6 @@
 from fltk import *
-from model import Carte, Contenu, Couleur, Jeton, Plateau
+from model import Carte, Contenu, Couleur, Jeton, Plateau, creer_piles
+import random 
 
 # ------------------------------------------------------------
 # CONSTANTES ET VARIABLES
@@ -13,7 +14,7 @@ listes_des_animeaux = list(touches_animeaux.values())
 listes_des_jetons = list(touches_jetons.values())
 long = 1000
 marge = (long - 5 * 80) // 2
-plateau = Plateau(5, 5)
+
 
 jeton_choisi = Jeton.GREEN
 couleur_choisie = Couleur.RED
@@ -26,6 +27,11 @@ vies = 5
 phase_du_jeu = "menu"
 trouvee = 0
 mode_jeton= False
+couleurs_choisies=[]
+nb_couleurs = 0
+pile= None 
+plateau = None 
+
 
 #------------------------------------------------------------
 # les vies 
@@ -70,8 +76,8 @@ def dessine_palette():
 def dessine_grille():
     x_grille = 50
     y_grille = 200
-    for ligne in range(5):
-        for colonne in range(5):
+    for ligne in range(nb_couleurs):
+        for colonne in range(nb_couleurs):
             x = x_grille + colonne * 120
             y = y_grille + ligne * 120
             carte = plateau.obtenir_carte(ligne, colonne)
@@ -132,6 +138,21 @@ def dessine_menu():
     rectangle(400, 600, 600, 650, couleur="black", remplissage="lightgreen")
     texte(500, 625, "CONTINUER", ancrage="center", taille=15, couleur="black")
 
+#------------------------------------------------------------
+# dessine le menu intermediaire pour choisir les couleurs
+#------------------------------------------------------------
+def menu_choix_couleurs():
+    efface_tout()
+    texte (500,100, "choisissez les couleurs des cartes ou random pour que le jeu choisisse automatiquement les couleurs", ancrage = "center", taille = 13, couleur = "black")
+    # LE BOUTON POUR CHOISIR LES COULEURS
+
+    rectangle(300,500,500,550, couleur = "black", remplissage= "lightgreen")
+    texte(325,525, "CHOISIR", ancrage = "center", taille=15, couleur = "black")
+    #LE BOUTON POUR LAISSER L'ORDINATEUR CHOISIR 
+
+    rectangle(520, 500, 720, 550, couleur = "black", remplissage= "lightblue")
+    texte(600,525, "RANDOM", ancrage = "center", taille=15, couleur = "black")
+
 def dessine_fin(gagne):
     efface_tout()
     if gagne:
@@ -187,8 +208,8 @@ def valider_preparation():
         animal_choisi = Contenu.VIDE
         for a in (Contenu.CHAT, Contenu.SOURIS):
             fait = False
-            for l in range(5):
-                for c in range(5):
+            for l in range(nb_couleurs):
+                for c in range(nb_couleurs):
                     carte = plateau.obtenir_carte(l, c)
                     if not fait and carte is not None and carte.contenu == a:
                         carte.retourner()
@@ -231,11 +252,21 @@ while True:
         y = ordonnee(ev)
 
         if phase_du_jeu == "menu" and 400 <= x <= 600 and 600 <= y <= 650:
-            phase_du_jeu = "preparation...."
+            phase_du_jeu = "choix_des_couleurs"
             efface_tout()
-            dessine_grille()
-            dessine_palette()
-            bouton_retourne_cartes()
+            menu_choix_couleurs()
+        
+        elif phase_du_jeu == "choix_des_couleurs":
+            if 520<= x<= 720 and 500<=y <=550:
+                nb_couleurs= random.randint(3,8)
+                plateau = plateau (nb_couleurs, nb_couleurs)
+                pile = creer_piles (nb_couleurs)
+                phase_du_jeu = "preparation...."
+                efface_tout()
+                dessine_grille() 
+                dessine_palette()
+                bouton_retourne_cartes()
+
 
         elif phase_du_jeu == "preparation....":
             # 1) Clic sur le bouton retourner en haut de la grille
@@ -246,7 +277,7 @@ while True:
                 # 2) Clic sur la grille (50 à 650 en x, 200 à 800 en y, cases de 120)
                 colonne = (x - 50) // 120
                 ligne = (y - 200) // 120
-                if 0 <= ligne < 5 and 0 <= colonne < 5:
+                if 0 <= ligne < nb_couleurs and 0 <= colonne < nb_couleurs:
                     nouvelle_carte = Carte(couleur_choisie, animal_choisi)
                     plateau.placer_carte(nouvelle_carte, ligne, colonne)
                     efface_tout()
@@ -296,7 +327,7 @@ while True:
                     colonne = (x - 50) // 120  
                     ligne = (y - 200) // 120
 
-                    if 0 <= ligne < 5 and 0 <= colonne < 5: 
+                    if 0 <= ligne < nb_couleurs and 0 <= colonne < nb_couleurs: 
                         carte_choisie = plateau.obtenir_carte(ligne, colonne)  
                         if carte_choisie is not None :
                             if mode_jeton:
