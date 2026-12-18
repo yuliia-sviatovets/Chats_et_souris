@@ -23,7 +23,7 @@ joueurs = ["batisseur ", "chercheur"]
 scores = [0, 0]
 proposant = 0
 vies_initiales = 5
-vies = 5
+vies = vies_initiales
 phase_du_jeu = "menu"
 trouvee = 0
 mode_jeton= False
@@ -61,8 +61,9 @@ def dessine_palette():
     y= 200
     options = [Contenu.VIDE , Contenu.CHAT, Contenu.SOURIS]
     taille = 60
-    for i in range(len(listes_des_couleurs)):
-        couleur = listes_des_couleurs[i]
+    couleurs_a_afficher= couleurs_choisies 
+    for i in range(len(couleurs_a_afficher)):
+        couleur = couleurs_a_afficher[i]
         y= 200 +i*60 
 
         for j in range (len(options)):
@@ -144,6 +145,13 @@ def dessine_menu():
 def menu_choix_couleurs():
     efface_tout()
     texte (500,100, "choisissez les couleurs des cartes ou random pour que le jeu choisisse automatiquement les couleurs", ancrage = "center", taille = 13, couleur = "black")
+    for i, coul in enumerate (listes_des_couleurs):
+        x= 115 + i*70
+        y= 220
+        ep = 4 if coul in couleurs_choisies else 1
+        rectangle(x,y,x+60,y+60, couleur= "black", remplissage=coul, epaisseur= ep)
+    
+    
     # LE BOUTON POUR CHOISIR LES COULEURS
 
     rectangle(300,500,500,550, couleur = "black", remplissage= "lightgreen")
@@ -176,9 +184,9 @@ def dessine_fin(gagne):
 #------------------------------------------------------------
 
 def recommencer_jeu():
-    global plateau, vies, phase_du_jeu, trouvee
-    plateau = Plateau(5,5)
-    vies =5
+    global plateau, vies, phase_du_jeu, trouvee, nb_couleurs
+    plateau = Plateau(nb_couleurs,nb_couleurs)
+    vies = vies_initiales
     phase_du_jeu = "preparation...."
     trouvee = 0
     efface_tout()
@@ -202,8 +210,8 @@ def bouton_retourne_cartes():
 #retourner les cartes
 # ------------------------------------------------------------
 def valider_preparation():
-    global phase_du_jeu, animal_choisi, trouvee
-    if plateau.est_pret(5):
+    global phase_du_jeu, animal_choisi, trouvee, nb_couleurs
+    if plateau.est_pret(nb_couleurs):
         phase_du_jeu = "en cours de jeu...."
         animal_choisi = Contenu.VIDE
         for a in (Contenu.CHAT, Contenu.SOURIS):
@@ -257,11 +265,40 @@ while True:
             menu_choix_couleurs()
         
         elif phase_du_jeu == "choix_des_couleurs":
+            for i, coul in enumerate(listes_des_couleurs):
+                x1= 115 + i*70
+                y1= 220
+                if x1<= x<= x1+60 and y1<= y<= y1+60:
+                    if coul in couleurs_choisies:
+                        couleurs_choisies.remove(coul)
+                    elif len(couleurs_choisies)<8:
+                        couleurs_choisies.append(coul)
+                    menu_choix_couleurs()
+                        
+
+
+
+            if 300 <= x <= 500 and 500 <= y <= 550:
+                if 3<= len(couleurs_choisies)<=8:
+                    nb_couleurs= len(couleurs_choisies)
+                    plateau= Plateau(nb_couleurs,nb_couleurs)
+                    pile= creer_piles(nb_couleurs)
+                    phase_du_jeu= "preparation...."
+                    efface_tout()
+                    dessine_grille()
+                    dessine_palette()
+                    bouton_retourne_cartes()
+                else:
+                    texte(500,400, "choisi un nombre de couleurs compris entres 3 et 8", ancrage= "center", taille=14, couleur="red")
+                    
+
+
             if 520<= x<= 720 and 500<=y <=550:
                 nb_couleurs= random.randint(3,8)
-                plateau = plateau (nb_couleurs, nb_couleurs)
+                plateau = Plateau (nb_couleurs, nb_couleurs)
                 pile = creer_piles (nb_couleurs)
                 phase_du_jeu = "preparation...."
+                couleurs_choisies= random.sample(listes_des_couleurs, nb_couleurs)
                 efface_tout()
                 dessine_grille() 
                 dessine_palette()
@@ -289,10 +326,11 @@ while True:
                 else:
                     options = [Contenu.VIDE, Contenu.CHAT, Contenu.SOURIS]
                     taille = 60
-                    if 800 <= x < 800 + len(options) * taille and 200 <= y < 200 + len(listes_des_couleurs) * taille:
+                    couleurs_a_afficher=couleurs_choisies 
+                    if 800 <= x < 800 + len(options) * taille and 200 <= y < 200 + len(couleurs_a_afficher) * taille:
                         j = (x - 800) // taille
                         i = (y - 200) // taille
-                        couleur_choisie = listes_des_couleurs[i]
+                        couleur_choisie = couleurs_a_afficher[i]
                         animal_choisi = options[j]
                         efface_tout()
                         dessine_grille()
@@ -351,7 +389,7 @@ while True:
                                     phase_du_jeu = "fin"  
                                     calcule_scores(False)  
                                     dessine_fin(False)  
-                                elif trouvee == 10: 
+                                elif trouvee == nb_couleurs*2: 
                                     phase_du_jeu = "fin" 
                                     calcule_scores(True)  
                                     dessine_fin(True)  
@@ -378,7 +416,7 @@ while True:
         y = ordonnee(ev)
         colonne = (x - 50) // 120
         ligne = (y - 200) // 120
-        if phase_du_jeu == "en cours de jeu...." and 0 <= ligne < 5 and 0 <= colonne < 5:
+        if phase_du_jeu == "en cours de jeu...." and 0 <= ligne < nb_couleurs and 0 <= colonne < nb_couleurs:
             carte_choisie = plateau.obtenir_carte(ligne, colonne)
             if carte_choisie is not None:
                 if jeton_choisi in carte_choisie.jetons:
@@ -390,7 +428,7 @@ while True:
                 dessine_palette_chercheur()
                 dessine_jetons()
             
-        if phase_du_jeu == "preparation...." and 0 <= ligne < 5 and 0 <= colonne < 5:
+        if phase_du_jeu == "preparation...." and 0 <= ligne < nb_couleurs and 0 <= colonne < nb_couleurs:
             plateau.retire_carte(ligne, colonne)
             efface_tout()
             dessine_grille()
