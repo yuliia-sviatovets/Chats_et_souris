@@ -155,7 +155,7 @@ def menu_choix_couleurs():
     # LE BOUTON POUR CHOISIR LES COULEURS
 
     rectangle(300,500,500,550, couleur = "black", remplissage= "lightgreen")
-    texte(325,525, "CHOISIR", ancrage = "center", taille=15, couleur = "black")
+    texte(390,525, "CHOISIR", ancrage = "center", taille=15, couleur = "black")
     #LE BOUTON POUR LAISSER L'ORDINATEUR CHOISIR 
 
     rectangle(520, 500, 720, 550, couleur = "black", remplissage= "lightblue")
@@ -200,6 +200,7 @@ def recommencer_jeu():
 
 def quitter_jeu():
     ferme_fenetre()
+    
 #------------------------------------------------------------
 # retourner les cartes du plateau
 #------------------------------------------------------------
@@ -232,6 +233,37 @@ def valider_preparation():
         texte(500, 140, "Complète d'abord toutes les cases de la grille !", ancrage="center", taille=16, couleur="red")
 
 
+#------------------------------------------------------------------------------------
+# une fonction pour aider les batisseurs a crée le plateau parce que je suis gentille 
+#------------------------------------------------------------------------------------
+def cause_erreur(ligne,colonne,animal):
+    if animal not in (Contenu.CHAT, Contenu.SOURIS):
+        return 
+    if animal == Contenu.CHAT:
+        nom = "un chat"  
+    else: 
+        nom= "une souris"
+
+    sur_ligne = False
+    for c in range(nb_couleurs):
+        case = plateau.obtenir_carte(ligne, c)
+        if case is not None and case.contenu == animal:
+            sur_ligne = True
+
+    sur_col = False
+    for l in range(nb_couleurs):
+        case = plateau.obtenir_carte(l, colonne)
+        if case is not None and case.contenu == animal:
+            sur_col = True
+
+    if sur_ligne and sur_col:
+        return "Il y a deja"+nom+ "sur cette ligne et sur cette colonne !"
+    if sur_ligne:
+        return "Il y a deja" +nom+ "sur cette ligne !"
+    if sur_col:
+        return "Il y a deja "+nom+" sur cette colonne !"
+    return
+
 #------------------------------------------------------------
 # BOUCLE PRINCIPALE
 # ------------------------------------------------------------
@@ -245,7 +277,7 @@ while True:
     # ----- touches -----
     if type_ev(ev) == "Touche":
         t = touche(ev)
-        if t in touches_couleurs:
+        if t in touches_couleurs and touches_couleurs[t]in couleurs_choisies:
             couleur_choisie = touches_couleurs[t]
         elif t in touches_animeaux:
             animal_choisi = touches_animeaux[t]
@@ -316,11 +348,24 @@ while True:
                 ligne = (y - 200) // 120
                 if 0 <= ligne < nb_couleurs and 0 <= colonne < nb_couleurs:
                     nouvelle_carte = Carte(couleur_choisie, animal_choisi)
-                    plateau.placer_carte(nouvelle_carte, ligne, colonne)
-                    efface_tout()
-                    dessine_grille()
-                    dessine_palette()
-                    bouton_retourne_cartes()
+                    if plateau.verifier_placement(nouvelle_carte, ligne, colonne):
+                        plateau.placer_carte(nouvelle_carte, ligne, colonne)
+
+                        efface_tout()
+                        dessine_grille()
+                        dessine_palette()
+                        bouton_retourne_cartes()
+                    else:
+                        efface_tout()
+                        dessine_grille()
+                        dessine_palette()
+                        bouton_retourne_cartes()
+                        msg= cause_erreur(ligne, colonne, animal_choisi)
+                        if msg is not None :
+                            texte(500,100,msg, ancrage= "center",taille= 14, couleur= "red")
+
+                    
+
 
                 # 3) Clic sur la palette (800 à 980 en x, 200 à 800 en y, cases de 60)
                 else:
@@ -336,6 +381,7 @@ while True:
                         dessine_grille()
                         dessine_palette()
                         bouton_retourne_cartes()
+
 
         elif phase_du_jeu == "en cours de jeu....":
             taille = 70  
@@ -407,6 +453,8 @@ while True:
         elif phase_du_jeu == "fin":
             if 400 <= x <= 600 and 600 <= y <= 650:
                 quitter_jeu()
+                break
+
             elif 400 <= x <= 600 and 500 <= y <= 550:
                 recommencer_jeu()
 
@@ -435,4 +483,3 @@ while True:
             dessine_palette()
             bouton_retourne_cartes()
     mise_a_jour()
-ferme_fenetre()
