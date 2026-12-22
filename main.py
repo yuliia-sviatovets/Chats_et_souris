@@ -1,7 +1,7 @@
 from fltk import *
 from model import Carte, Contenu, Couleur, Jeton, Plateau, creer_piles
 import random 
-
+import json
 # ------------------------------------------------------------
 # CONSTANTES ET VARIABLES
 # ------------------------------------------------------------
@@ -97,6 +97,84 @@ def dessine_grille():
                     decalage += 25
     dessine_scores()
     dessine_vies()
+    dessine_boutons_sauvegarde()
+
+#------------------------------------------------------------
+#sauvegarde
+#------------------------------------------------------------
+def sauvegarder_partie(nom_fichier="sauvegarde.json"):
+    grille_data = []
+    if plateau is not None:
+        for ligne in range(plateau.nb_lignes):
+            ligne_data = []
+            for colonne in range(plateau.nb_colonnes):
+                carte = plateau.obtenir_carte(ligne, colonne)
+                if carte is None:
+                    ligne_data.append(None)
+                else:
+                    ligne_data.append({
+                        "couleur": str(carte.couleur),
+                        "contenu": str(carte.contenu),
+                        "retournee": carte.retournee,
+                        "jetons": [str(j) for j in carte.jetons],
+                    })
+            grille_data.append(ligne_data)
+
+    donnees = {"phase_du_jeu": phase_du_jeu, "vies": vies, "vies_initiales": vies_initiales,"scores": scores,"nb_couleurs": nb_couleurs,"couleurs_choisies": [str(c) for c in couleurs_choisies],
+        "trouvee": trouvee,"couleur_choisie": str(couleur_choisie),"animal_choisi": str(animal_choisi),"jeton_choisi": str(jeton_choisi),"mode_jeton": mode_jeton,"grille": grille_data }
+
+    with open(nom_fichier, "w", encoding="utf-8") as f:
+        json.dump(donnees, f, indent=2)
+
+#------------------------------------------------------------
+#charger
+#------------------------------------------------------------
+def charger_partie():
+    global phase_du_jeu, vies, vies_initiales, scores, nb_couleurs, couleurs_choisies, trouvee, couleur_choisie, animal_choisi, jeton_choisi, mode_jeton, plateau
+
+    with open("sauvegarde.json", "r", encoding="utf-8") as f:
+        donnees = json.load(f)
+
+    phase_du_jeu = donnees["phase_du_jeu"]
+    vies = donnees["vies"]
+    vies_initiales = donnees["vies_initiales"]
+    scores = donnees["scores"]
+    nb_couleurs = donnees["nb_couleurs"]
+    couleurs_choisies = [Couleur(c) for c in donnees["couleurs_choisies"]]
+    trouvee = donnees["trouvee"]
+    couleur_choisie = Couleur(donnees["couleur_choisie"])
+    animal_choisi = Contenu(donnees["animal_choisi"])
+    jeton_choisi = Jeton(donnees["jeton_choisi"])
+    mode_jeton = donnees["mode_jeton"]
+
+    plateau = Plateau(nb_couleurs, nb_couleurs)
+    for ligne in range(nb_couleurs):
+        for colonne in range(nb_couleurs):
+            case_info = donnees["grille"][ligne][colonne]
+            if case_info is not None:
+                jetons_set = set()
+                for j in case_info["jetons"]:
+                    jetons_set.add(Jeton(j))
+                carte = Carte(Couleur(case_info["couleur"]), Contenu(case_info["contenu"]), retournee=case_info["retournee"], jetons=jetons_set)
+                plateau.grille[ligne][colonne] = carte
+
+    efface_tout()
+    if phase_du_jeu == "menu":
+        dessine_menu()
+    elif phase_du_jeu == "choix_des_couleurs":
+        menu_choix_couleurs()
+    elif phase_du_jeu == "preparation....":
+        dessine_grille()
+        dessine_palette()
+        bouton_retourne_cartes()
+        bouton_complete()
+    elif phase_du_jeu == "en cours de jeu....":
+        dessine_grille()
+        dessine_palette_chercheur()
+        dessine_jetons()
+    elif phase_du_jeu == "fin":
+        dessine_fin(vies>0)
+    dessine_boutons_sauvegarde() 
 #------------------------------------------------------------
 # palettes pour les chercheurs 
 #------------------------------------------------------------
@@ -138,7 +216,7 @@ def dessine_menu():
     texte(500, 500, "appuyer sur continuer pour commencer le jeu BONNE CHANCE!", ancrage="center", couleur="black", taille=15)
     rectangle(400, 600, 600, 650, couleur="black", remplissage="lightgreen")
     texte(500, 625, "CONTINUER", ancrage="center", taille=15, couleur="black")
-
+    dessine_boutons_sauvegarde()
 #------------------------------------------------------------
 # dessine le menu intermediaire pour choisir les couleurs
 #------------------------------------------------------------
@@ -150,7 +228,7 @@ def menu_choix_couleurs():
         y= 220
         ep = 4 if coul in couleurs_choisies else 1
         rectangle(x,y,x+60,y+60, couleur= "black", remplissage=coul, epaisseur= ep)
-    
+        
     
     # LE BOUTON POUR CHOISIR LES COULEURS
 
@@ -160,7 +238,7 @@ def menu_choix_couleurs():
 
     rectangle(520, 500, 720, 550, couleur = "black", remplissage= "lightblue")
     texte(600,525, "RANDOM", ancrage = "center", taille=15, couleur = "black")
-
+    dessine_boutons_sauvegarde()
 def dessine_fin(gagne):
     efface_tout()
     if gagne:
@@ -178,6 +256,7 @@ def dessine_fin(gagne):
 
     rectangle (400, 500, 600, 550, couleur = "black", remplissage = "lightblue")
     texte(500,525, "RECOMMENCER", ancrage = "center", taille = 15 , couleur ="black")
+    dessine_boutons_sauvegarde()
 
 #------------------------------------------------------------
 # recommencer le jeu 
@@ -193,6 +272,7 @@ def recommencer_jeu():
     dessine_grille()
     dessine_palette()
     dessine_vies()
+    
 
 #------------------------------------------------------------
 # quitter le jeu a la fin 
@@ -207,6 +287,38 @@ def quitter_jeu():
 def bouton_retourne_cartes():
     rectangle(50, 150, 250, 200, couleur="black", remplissage="orange")
     texte (150, 175, "retourner ", ancrage="center", taille=15, couleur="black")
+
+#-------------------------------------------------------------
+# bouton compléter la grille 
+#-------------------------------------------------------------
+
+def bouton_complete ():
+    rectangle(260,150,460,200, couleur="black", remplissage="orange")
+    texte(370,175,"completer",ancrage= "center", couleur="black", taille=15)
+#-------------------------------------------------------------
+#bouton de sauvegardes
+#-------------------------------------------------------------
+def dessine_boutons_sauvegarde():
+    rectangle(740, 20, 860, 55, couleur="black", remplissage="lightgray")
+    texte(800, 37, "SAUVEGARDER", ancrage="center", taille=11, couleur="black")
+
+    rectangle(870, 20, 970, 55, couleur="black", remplissage="lightgray")
+    texte(920, 37, "CHARGER", ancrage="center", taille=11, couleur="black")
+
+
+def gerer_clic_sauvegarde(x, y):
+    if 740 <= x <= 860 and 20 <= y <= 55:
+        sauvegarder_partie()
+        texte(850, 75, "Partie sauvegardée !", ancrage="center", taille=12, couleur="green")
+        return True
+    if 870 <= x <= 970 and 20 <= y <= 55:
+        try:
+            charger_partie()
+            texte(850, 75, "Partie chargée !", ancrage="center", taille=12, couleur="green")
+        except FileNotFoundError:
+            texte(850, 75, "Aucune sauvegarde trouvée", ancrage="center", taille=12, couleur="red")
+        return True
+    return False
 #-------------------------------------------------------------
 #retourner les cartes
 # ------------------------------------------------------------
@@ -257,13 +369,21 @@ def cause_erreur(ligne,colonne,animal):
             sur_col = True
 
     if sur_ligne and sur_col:
-        return "Il y a deja"+nom+ "sur cette ligne et sur cette colonne !"
+        return "Il y a deja " +nom+ "sur cette ligne et sur cette colonne !"
     if sur_ligne:
-        return "Il y a deja" +nom+ "sur cette ligne !"
+        return "Il y a deja " +nom+ "sur cette ligne !"
     if sur_col:
-        return "Il y a deja "+nom+" sur cette colonne !"
+        return "Il y a deja " +nom+ " sur cette colonne !"
     return
-
+def complete ():
+    if not couleurs_choisies:
+        return 
+    for ligne in range(nb_couleurs):
+        for colonne in range (nb_couleurs):
+            if plateau.obtenir_carte(ligne,colonne) is None:
+                couleur= random.choice(couleurs_choisies)
+                carte = Carte(couleur, Contenu.VIDE)
+                plateau.placer_carte(carte,ligne,colonne)
 #------------------------------------------------------------
 # BOUCLE PRINCIPALE
 # ------------------------------------------------------------
@@ -290,6 +410,8 @@ while True:
     if type_ev(ev) == "ClicGauche":
         x = abscisse(ev)
         y = ordonnee(ev)
+        if gerer_clic_sauvegarde(x,y):
+            pass
 
         if phase_du_jeu == "menu" and 400 <= x <= 600 and 600 <= y <= 650:
             phase_du_jeu = "choix_des_couleurs"
@@ -306,9 +428,6 @@ while True:
                     elif len(couleurs_choisies)<8:
                         couleurs_choisies.append(coul)
                     menu_choix_couleurs()
-                        
-
-
 
             if 300 <= x <= 500 and 500 <= y <= 550:
                 if 3<= len(couleurs_choisies)<=8:
@@ -320,10 +439,9 @@ while True:
                     dessine_grille()
                     dessine_palette()
                     bouton_retourne_cartes()
+                    bouton_complete()
                 else:
                     texte(500,400, "choisi un nombre de couleurs compris entres 3 et 8", ancrage= "center", taille=14, couleur="red")
-                    
-
 
             if 520<= x<= 720 and 500<=y <=550:
                 nb_couleurs= random.randint(3,8)
@@ -341,9 +459,16 @@ while True:
             # 1) Clic sur le bouton retourner en haut de la grille
             if 50 <= x <= 250 and 150 <= y <= 200:
                 valider_preparation()
+            elif 260<= x <=460 and 150 <= y <= 200:
+                complete()
+                efface_tout()
+                dessine_grille()
+                dessine_palette()
+                bouton_retourne_cartes()
+                bouton_complete()
 
             else:
-                # 2) Clic sur la grille (50 à 650 en x, 200 à 800 en y, cases de 120)
+                # 2) Clic sur la grille 
                 colonne = (x - 50) // 120
                 ligne = (y - 200) // 120
                 if 0 <= ligne < nb_couleurs and 0 <= colonne < nb_couleurs:
@@ -355,11 +480,13 @@ while True:
                         dessine_grille()
                         dessine_palette()
                         bouton_retourne_cartes()
+                        bouton_complete()
                     else:
                         efface_tout()
                         dessine_grille()
                         dessine_palette()
                         bouton_retourne_cartes()
+                        bouton_complete()
                         msg= cause_erreur(ligne, colonne, animal_choisi)
                         if msg is not None :
                             texte(500,100,msg, ancrage= "center",taille= 14, couleur= "red")
@@ -381,6 +508,7 @@ while True:
                         dessine_grille()
                         dessine_palette()
                         bouton_retourne_cartes()
+                        bouton_complete()
 
 
         elif phase_du_jeu == "en cours de jeu....":
@@ -482,4 +610,5 @@ while True:
             dessine_grille()
             dessine_palette()
             bouton_retourne_cartes()
+            bouton_complete ()
     mise_a_jour()
