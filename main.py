@@ -13,9 +13,6 @@ listes_des_couleurs = list(touches_couleurs.values())
 listes_des_animeaux = list(touches_animeaux.values())
 listes_des_jetons = list(touches_jetons.values())
 long = 1000
-
-
-
 jeton_choisi = Jeton.GREEN
 couleur_choisie = Couleur.RED
 animal_choisi = Contenu.VIDE
@@ -28,10 +25,20 @@ trouvee = 0
 mode_jeton= False
 couleurs_choisies=[]
 nb_couleurs = 0
-
 plateau = None 
 
+def redessine_preparation():
+    efface_tout()
+    dessine_grille()
+    dessine_palette()
+    bouton_retourne_cartes()
+    bouton_complete()
 
+def redessine_jeu():
+    efface_tout()
+    dessine_grille()
+    dessine_palette_chercheur()
+    dessine_jetons()
 #------------------------------------------------------------
 # les vies 
 #------------------------------------------------------------
@@ -269,17 +276,12 @@ def dessine_fin(gagne):
 #------------------------------------------------------------
 
 def recommencer_jeu():
-    global plateau, vies, phase_du_jeu, trouvee, nb_couleurs
+    global plateau, vies, phase_du_jeu, trouvee, nb_couleurs, couleurs_choisies
     plateau = Plateau(nb_couleurs,nb_couleurs)
     vies = vies_initiales
     phase_du_jeu = "preparation...."
     trouvee = 0
-    efface_tout()
-    dessine_grille()
-    dessine_palette()
-    dessine_vies()
-    bouton_retourne_cartes()
-    bouton_complete()
+    redessine_preparation()
     
 
 #------------------------------------------------------------
@@ -344,10 +346,7 @@ def valider_preparation():
                         carte.retourner()
                         trouvee += 1
                         fait = True
-        efface_tout()
-        dessine_grille()
-        dessine_palette_chercheur()
-        dessine_jetons()
+        redessine_jeu()
 
     else:
         texte(500, 140, "Complète d'abord toutes les cases de la grille !", ancrage="center", taille=16, couleur="red")
@@ -444,11 +443,7 @@ while True:
                     plateau= Plateau(nb_couleurs,nb_couleurs)
                     couleur_choisie = couleurs_choisies[0]
                     phase_du_jeu= "preparation...."
-                    efface_tout()
-                    dessine_grille()
-                    dessine_palette()
-                    bouton_retourne_cartes()
-                    bouton_complete()
+                    redessine_preparation()
                 else:
                     texte(500,400, "choisi un nombre de couleurs compris entres 3 et 8", ancrage= "center", taille=14, couleur="red")
 
@@ -458,11 +453,7 @@ while True:
                 phase_du_jeu = "preparation...."
                 couleurs_choisies= random.sample(listes_des_couleurs, nb_couleurs)
                 couleur_choisie = couleurs_choisies[0]
-                efface_tout()
-                dessine_grille() 
-                dessine_palette()
-                bouton_retourne_cartes()
-                bouton_complete()
+                redessine_preparation()
 
 
 
@@ -472,11 +463,7 @@ while True:
                 valider_preparation()
             elif 260<= x <=460 and 150 <= y <= 200:
                 complete()
-                efface_tout()
-                dessine_grille()
-                dessine_palette()
-                bouton_retourne_cartes()
-                bouton_complete()
+                redessine_preparation()
 
             else:
                 # 2) Clic sur la grille 
@@ -486,25 +473,12 @@ while True:
                     nouvelle_carte = Carte(couleur_choisie, animal_choisi)
                     if plateau.verifier_placement(nouvelle_carte, ligne, colonne):
                         plateau.placer_carte(nouvelle_carte, ligne, colonne)
-
-                        efface_tout()
-                        dessine_grille()
-                        dessine_palette()
-                        bouton_retourne_cartes()
-                        bouton_complete()
+                        redessine_preparation()
                     else:
-                        efface_tout()
-                        dessine_grille()
-                        dessine_palette()
-                        bouton_retourne_cartes()
-                        bouton_complete()
+                        redessine_preparation()
                         msg= cause_erreur(ligne, colonne, animal_choisi)
                         if msg is not None :
                             texte(500,100,msg, ancrage= "center",taille= 14, couleur= "red")
-
-                    
-
-
                 # 3) Clic sur la palette (800 à 980 en x, 200 à 800 en y, cases de 60)
                 else:
                     options = [Contenu.VIDE, Contenu.CHAT, Contenu.SOURIS]
@@ -515,11 +489,7 @@ while True:
                         i = (y - 200) // taille
                         couleur_choisie = couleurs_a_afficher[i]
                         animal_choisi = options[j]
-                        efface_tout()
-                        dessine_grille()
-                        dessine_palette()
-                        bouton_retourne_cartes()
-                        bouton_complete()
+                        redessine_preparation()
 
 
         elif phase_du_jeu == "en cours de jeu....":
@@ -530,10 +500,7 @@ while True:
                 if X <= x <= X + taille and Y <= y <= Y + taille:  
                     animal_choisi = animal  
                     mode_jeton = False
-                    efface_tout()  
-                    dessine_grille()
-                    dessine_palette_chercheur()  
-                    dessine_jetons()
+                    redessine_jeu()
                     break  
             else:
                 for i, jeton in enumerate(listes_des_jetons):
@@ -542,10 +509,7 @@ while True:
                     if x_jeton -11 <= x <= x_jeton +11 and y_jeton -11<= y <= y_jeton +11:
                         jeton_choisi = jeton
                         mode_jeton = True
-                        efface_tout()
-                        dessine_grille()
-                        dessine_palette_chercheur()
-                        dessine_jetons() 
+                        redessine_jeu()
                 else:
                     colonne = (x - 50) // taille_c()
                     ligne = (y - 200) // taille_c()
@@ -558,10 +522,7 @@ while True:
                                     carte_choisie.retirer_jeton(jeton_choisi)
                                 else:
                                     carte_choisie.ajouter_jetons(jeton_choisi)
-                                efface_tout()
-                                dessine_grille()
-                                dessine_palette_chercheur()
-                                dessine_jetons()
+                                redessine_jeu()
                             elif not carte_choisie.retournee and animal_choisi!= Contenu.VIDE:
 
                                 carte_choisie.retourner()  
@@ -579,10 +540,7 @@ while True:
                                     calcule_scores(True)  
                                     dessine_fin(True)  
                                 else:  
-                                    efface_tout()  
-                                    dessine_grille()  
-                                    dessine_palette_chercheur() 
-                                    dessine_jetons()
+                                    redessine_jeu()
 
                                     if juste: 
                                         texte(350, 160, "BIEN VU CHAMPION ", ancrage="center", taille=20, couleur="green")  
@@ -610,16 +568,9 @@ while True:
                     carte_choisie.retirer_jeton(jeton_choisi)
                 else:
                     carte_choisie.ajouter_jetons(jeton_choisi)
-                efface_tout()
-                dessine_grille()
-                dessine_palette_chercheur()
-                dessine_jetons()
+                redessine_jeu()
             
         if phase_du_jeu == "preparation...." and 0 <= ligne < nb_couleurs and 0 <= colonne < nb_couleurs:
             plateau.retire_carte(ligne, colonne)
-            efface_tout()
-            dessine_grille()
-            dessine_palette()
-            bouton_retourne_cartes()
-            bouton_complete ()
+            redessine_preparation()
     mise_a_jour()
