@@ -1,5 +1,5 @@
 from fltk import *
-from model import Carte, Contenu, Couleur, Jeton, Plateau, creer_piles
+from model import Carte, Contenu, Couleur, Jeton, Plateau
 import random 
 import json
 # ------------------------------------------------------------
@@ -13,7 +13,7 @@ listes_des_couleurs = list(touches_couleurs.values())
 listes_des_animeaux = list(touches_animeaux.values())
 listes_des_jetons = list(touches_jetons.values())
 long = 1000
-marge = (long - 5 * 80) // 2
+
 
 
 jeton_choisi = Jeton.GREEN
@@ -21,7 +21,6 @@ couleur_choisie = Couleur.RED
 animal_choisi = Contenu.VIDE
 joueurs = ["batisseur ", "chercheur"]
 scores = [0, 0]
-proposant = 0
 vies_initiales = 5
 vies = vies_initiales
 phase_du_jeu = "menu"
@@ -29,7 +28,7 @@ trouvee = 0
 mode_jeton= False
 couleurs_choisies=[]
 nb_couleurs = 0
-pile= None 
+
 plateau = None 
 
 
@@ -443,7 +442,6 @@ while True:
                 if 3<= len(couleurs_choisies)<=8:
                     nb_couleurs= len(couleurs_choisies)
                     plateau= Plateau(nb_couleurs,nb_couleurs)
-                    pile= creer_piles(nb_couleurs)
                     couleur_choisie = couleurs_choisies[0]
                     phase_du_jeu= "preparation...."
                     efface_tout()
@@ -457,7 +455,6 @@ while True:
             if 520<= x<= 720 and 500<=y <=550:
                 nb_couleurs= random.randint(3,8)
                 plateau = Plateau (nb_couleurs, nb_couleurs)
-                pile = creer_piles (nb_couleurs)
                 phase_du_jeu = "preparation...."
                 couleurs_choisies= random.sample(listes_des_couleurs, nb_couleurs)
                 couleur_choisie = couleurs_choisies[0]
