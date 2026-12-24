@@ -1,5 +1,5 @@
 {
-  "phase_du_jeu": "en cours de jeu....",
+  "phase_du_jeu": "preparation....",
   "vies": 5,
   "vies_initiales": 5,
   "scores": [
@@ -8,23 +8,79 @@
   ],
   "nb_couleurs": 8,
   "couleurs_choisies": [
-    "grey",
-    "orange",
     "brown",
+    "green",
+    "purple",
+    "red",
     "yellow",
     "blue",
-    "green",
-    "red",
-    "purple"
+    "orange",
+    "black"
   ],
-  "trouvee": 9,
-  "couleur_choisie": "purple",
-  "animal_choisi": "chat",
+  "trouvee": 0,
+  "couleur_choisie": "blue",
+  "animal_choisi": "souris",
   "jeton_choisi": "green",
   "mode_jeton": false,
   "grille": [
     [
       {
+        "couleur": "black",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "green",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "red",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "orange",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "black",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "green",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "black",
+        "contenu": "souris",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "brown",
+        "contenu": "chat",
+        "retournee": false,
+        "jetons": []
+      }
+    ],
+    [
+      {
+        "couleur": "red",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
         "couleur": "red",
         "contenu": "vide",
         "retournee": false,
@@ -37,251 +93,19 @@
         "jetons": []
       },
       {
-        "couleur": "brown",
+        "couleur": "green",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "black",
         "contenu": "vide",
         "retournee": false,
         "jetons": []
       },
       {
         "couleur": "red",
-        "contenu": "souris",
-        "retournee": true,
-        "jetons": []
-      },
-      {
-        "couleur": "yellow",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "purple",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "blue",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "grey",
-        "contenu": "chat",
-        "retournee": true,
-        "jetons": []
-      }
-    ],
-    [
-      {
-        "couleur": "purple",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "grey",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "green",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "yellow",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "yellow",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "brown",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "orange",
-        "contenu": "chat",
-        "retournee": true,
-        "jetons": []
-      },
-      {
-        "couleur": "brown",
-        "contenu": "souris",
-        "retournee": false,
-        "jetons": []
-      }
-    ],
-    [
-      {
-        "couleur": "purple",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "purple",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "purple",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "blue",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "orange",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "brown",
-        "contenu": "chat",
-        "retournee": true,
-        "jetons": []
-      },
-      {
-        "couleur": "green",
-        "contenu": "souris",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "grey",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      }
-    ],
-    [
-      {
-        "couleur": "brown",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "brown",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "orange",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "orange",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "yellow",
-        "contenu": "chat",
-        "retournee": true,
-        "jetons": []
-      },
-      {
-        "couleur": "blue",
-        "contenu": "souris",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "green",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "blue",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      }
-    ],
-    [
-      {
-        "couleur": "blue",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "yellow",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "yellow",
-        "contenu": "souris",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "blue",
-        "contenu": "chat",
-        "retournee": true,
-        "jetons": []
-      },
-      {
-        "couleur": "green",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "purple",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "blue",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "yellow",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      }
-    ],
-    [
-      {
-        "couleur": "purple",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "purple",
         "contenu": "vide",
         "retournee": false,
         "jetons": []
@@ -289,18 +113,76 @@
       {
         "couleur": "green",
         "contenu": "chat",
-        "retournee": true,
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "orange",
+        "contenu": "souris",
+        "retournee": false,
+        "jetons": []
+      }
+    ],
+    [
+      {
+        "couleur": "red",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "orange",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "red",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "yellow",
+        "contenu": "vide",
+        "retournee": false,
         "jetons": []
       },
       {
         "couleur": "blue",
+        "contenu": "souris",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "purple",
+        "contenu": "chat",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "purple",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "black",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      }
+    ],
+    [
+      {
+        "couleur": "orange",
         "contenu": "vide",
         "retournee": false,
         "jetons": []
       },
       {
         "couleur": "purple",
-        "contenu": "souris",
+        "contenu": "vide",
         "retournee": false,
         "jetons": []
       },
@@ -313,27 +195,39 @@
       {
         "couleur": "orange",
         "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      },
-      {
-        "couleur": "grey",
-        "contenu": "vide",
-        "retournee": false,
-        "jetons": []
-      }
-    ],
-    [
-      {
-        "couleur": "orange",
-        "contenu": "souris",
         "retournee": false,
         "jetons": []
       },
       {
         "couleur": "red",
         "contenu": "chat",
-        "retournee": true,
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "yellow",
+        "contenu": "souris",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "black",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "blue",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      }
+    ],
+    [
+      {
+        "couleur": "black",
+        "contenu": "vide",
+        "retournee": false,
         "jetons": []
       },
       {
@@ -344,13 +238,13 @@
       },
       {
         "couleur": "purple",
-        "contenu": "vide",
+        "contenu": "souris",
         "retournee": false,
         "jetons": []
       },
       {
-        "couleur": "brown",
-        "contenu": "vide",
+        "couleur": "yellow",
+        "contenu": "chat",
         "retournee": false,
         "jetons": []
       },
@@ -367,6 +261,12 @@
         "jetons": []
       },
       {
+        "couleur": "purple",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
         "couleur": "blue",
         "contenu": "vide",
         "retournee": false,
@@ -375,49 +275,149 @@
     ],
     [
       {
-        "couleur": "purple",
-        "contenu": "chat",
-        "retournee": true,
+        "couleur": "orange",
+        "contenu": "vide",
+        "retournee": false,
         "jetons": []
       },
       {
-        "couleur": "grey",
+        "couleur": "orange",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "blue",
+        "contenu": "chat",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "red",
         "contenu": "souris",
         "retournee": false,
         "jetons": []
       },
       {
+        "couleur": "blue",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "orange",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "orange",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "yellow",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      }
+    ],
+    [
+      {
+        "couleur": "green",
+        "contenu": "souris",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "orange",
+        "contenu": "chat",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "black",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "orange",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
         "couleur": "green",
         "contenu": "vide",
         "retournee": false,
         "jetons": []
       },
       {
-        "couleur": "green",
+        "couleur": "brown",
         "contenu": "vide",
         "retournee": false,
         "jetons": []
       },
       {
-        "couleur": "grey",
+        "couleur": "orange",
         "contenu": "vide",
         "retournee": false,
         "jetons": []
       },
       {
-        "couleur": "yellow",
+        "couleur": "purple",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      }
+    ],
+    [
+      {
+        "couleur": "black",
+        "contenu": "chat",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "brown",
+        "contenu": "souris",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "orange",
         "contenu": "vide",
         "retournee": false,
         "jetons": []
       },
       {
-        "couleur": "yellow",
+        "couleur": "brown",
         "contenu": "vide",
         "retournee": false,
         "jetons": []
       },
       {
-        "couleur": "yellow",
+        "couleur": "red",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "blue",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "red",
+        "contenu": "vide",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "brown",
         "contenu": "vide",
         "retournee": false,
         "jetons": []
