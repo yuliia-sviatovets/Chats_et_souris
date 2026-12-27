@@ -1,6 +1,6 @@
 {
-  "phase_du_jeu": "preparation....",
-  "vies": 5,
+  "phase_du_jeu": "en cours de jeu....",
+  "vies": 4,
   "vies_initiales": 5,
   "scores": [
     0,
@@ -13,9 +13,9 @@
     "red",
     "yellow"
   ],
-  "trouvee": 0,
+  "trouvee": 3,
   "couleur_choisie": "blue",
-  "animal_choisi": "souris",
+  "animal_choisi": "chat",
   "jeton_choisi": "green",
   "mode_jeton": false,
   "grille": [
@@ -35,13 +35,13 @@
       {
         "couleur": "red",
         "contenu": "souris",
-        "retournee": false,
+        "retournee": true,
         "jetons": []
       },
       {
         "couleur": "blue",
         "contenu": "chat",
-        "retournee": false,
+        "retournee": true,
         "jetons": []
       }
     ],
@@ -61,7 +61,7 @@
       {
         "couleur": "green",
         "contenu": "chat",
-        "retournee": false,
+        "retournee": true,
         "jetons": []
       },
       {

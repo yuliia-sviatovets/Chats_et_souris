@@ -320,7 +320,9 @@ def bouton_complete():
     texte(370, 175, "completer", ancrage="center", couleur="black", taille=15)
 
 def dessine_boutons_sauvegarde():
-    if phase_du_jeu != "menu":
+    if phase_du_jeu== "menu":
+        return
+    if phase_du_jeu != "choix_des_couleurs":
         rectangle(740, 20, 860, 55, couleur="black", remplissage="lightgray")
         texte(800, 37, "SAUVEGARDER", ancrage="center", taille=11, couleur="black")
     rectangle(870, 20, 970, 55, couleur="black", remplissage="lightgray")
@@ -328,9 +330,12 @@ def dessine_boutons_sauvegarde():
     dessine_slots()
 
 def gerer_clic_sauvegarde(x, y): 
+    if phase_du_jeu== "menu":
+        return False
+
     nom_fichier = f"slot_{slot_actuel}.json"
     if 740 <= x <= 860 and 20 <= y <= 55:
-        if phase_du_jeu == "menu":
+        if phase_du_jeu =="choix_des_couleurs":
             return True
         sauvegarder_partie(nom_fichier)
         texte(850, 75, "Partie sauvegardée !", ancrage="center", taille=12, couleur="green")
@@ -497,10 +502,10 @@ def gerer_clic_gauche(ev):
                                 carte_choisie.ajouter_jetons(jeton_choisi)
                             redessine_jeu()
                         elif not carte_choisie.retournee and animal_choisi != Contenu.VIDE:
-                            carte_choisie.retourner()
                             juste = carte_choisie.contenu == animal_choisi
                             if juste and animal_choisi != Contenu.VIDE:
                                 trouvee += 1
+                                carte_choisie.retourner()
                             if not juste:
                                 vies -= 1
                             if vies == 0:
