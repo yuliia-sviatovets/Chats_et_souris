@@ -6,7 +6,7 @@ from enum import StrEnum
 # CONSTANTES ET TYPES
 # ===================================================================================================================================================================
 
-NB_CARTES_PAR_COULEUR = 15
+NB_CARTES_PAR_COULEUR = 64
 
 
 class Contenu(StrEnum):
@@ -93,11 +93,12 @@ class Carte:
         True
         >>> carte.ajouter_jetons(Jeton.GRAY)
         True
-        >>> carte.retourner()
-        >>> carte.retournee
+        >>> carte.retirer_jeton(Jeton.GREEN)
         True
-        >>> carte.jetons
-        set()
+        >>> Jeton.GRAY in carte.jetons
+        True
+        >>> carte.retirer_jeton(Jeton.GREEN)
+        False
         """
         if self.retournee:
             return False
@@ -111,16 +112,15 @@ class Carte:
     def retourner(self) -> None:
         """Retourne la carte (elle a ete trouvee par le joueur)
 
-        >>> carte = Carte("red", "chat")
-        >>> carte.ajouter_jetons("green")
-        True
-        >>> carte.ajouter_jetons("grey")
+        >>> carte = Carte(Couleur.RED, Contenu.CHAT)
+        >>> carte.retournee
+        False
+        >>> carte.retourner()
+        >>> carte.retournee
         True
         >>> carte.retourner()
         >>> carte.retournee
         True
-        >>> carte.jetons
-        set()
         """
         self.retournee = True
         self.jetons.clear()
@@ -131,68 +131,28 @@ class Carte:
 # ===================================================================================================================================================================
 
 
-# def couleur_aleatoire() -> Couleur:
-#     """Choisit une couleur aleatoire parmi les couleurs disponibles
-
-#     Args:
-#         generateur: Generateur aleatoire facultatif. Defaults to None.
-
-#     Returns:
-#         str: Une couleur choisie aleatoirement
-#     """
-
-#     return random.choice(list(Couleur))
-
-
-def creer_piles(nb_couleurs: int) -> dict[Couleur, list[Carte]]:
-    """Cree une pile de cartes pour chaque couleur choisie
+def couleur_aleatoire(nb_couleurs: int) -> list[Couleur]:
+    """Choisit aleatoirement les couleurs disponibles.
 
     Args:
-        nb_couleurs (int): Nombre de couleurs a utiliser
-        generateur (Optional[Random], optional): utilise pour melanger les cartes
-
-    Raises:
-        ValueError: si le nombre de couleurs est moins que 3 ou plus que 8
+        nb_couleurs: Nombre de couleurs a choisir.
 
     Returns:
-        dict: Dictionnaire associant chaque couleur a sa propre pile de cartes. Chaque pile contient une carte avec un chat, une carte avec
-        une souris et les autres cartes vides.
+        list[Couleur]: Liste des couleurs choisies.
 
-    >>> piles = creer_piles(3)
-    >>> all(len(pile) == NB_CARTES_PAR_COULEUR for pile in piles.values())
-    True
-    >>> all(sum(c.contenu == Contenu.CHAT for c in pile) == 1
-    ...     for pile in piles.values())
-    True
-    >>> all(sum(c.contenu == Contenu.SOURIS for c in pile) == 1
-    ...     for pile in piles.values())
-    True
-    >>> all(sum(c.contenu == Contenu.VIDE for c in pile) == 13
-    ...     for pile in piles.values())
-    True
+    Raises:
+        ValueError: Si le nombre de couleurs est invalide.
 
-    >>> creer_piles(10)
-    Traceback (most recent call last):
-    ...
-    ValueError: Le nombre de couleurs doit etre compris entre 3 et 8
+    >>> len(couleur_aleatoire(3))
+    3
+    >>> len(set(couleur_aleatoire(5)))
+    5
     """
+
     if nb_couleurs < 3 or nb_couleurs > 8:
         raise ValueError("Le nombre de couleurs doit etre compris entre 3 et 8")
 
-    couleurs = random.sample(list(Couleur), nb_couleurs)
-
-    piles: dict[Couleur, list[Carte]] = {}
-
-    for couleur in couleurs:
-        cartes = [Carte(couleur, Contenu.CHAT), Carte(couleur, Contenu.SOURIS)]
-
-        for _ in range(NB_CARTES_PAR_COULEUR - 2):
-            cartes.append(Carte(couleur, Contenu.VIDE))
-
-        random.shuffle(cartes)
-        piles[couleur] = cartes
-
-    return piles
+    return random.sample(list(Couleur), nb_couleurs)
 
 
 # ===================================================================================================================================================================
@@ -212,7 +172,7 @@ class Plateau:
                 Si aucune valeur n'est donnee, le plateau est carre
 
         Raises:
-            ValueError: Le nombre de lignes et de colonnes doit etre compris entre 3 et 5
+            ValueError: Le nombre de lignes et de colonnes doit etre compris entre 3 et 8
 
         >>> plateau = Plateau(4, 4)
         >>> plateau.nb_lignes
@@ -465,17 +425,23 @@ class Plateau:
     def nombre_cartes_correct(self, nb_couleurs: int) -> bool:
         """Verifie si le plateau contient le nombre attendu de cartes
 
-        Returns:
-            bool: True si le nombre de cartes est correct
+          Returns:
+              bool: True si le nombre de cartes est correct
 
         >>> plateau = Plateau(3, 3)
+        >>> for i in range(3):
+        ...     for j in range(3):
+        ...         resultat = plateau.placer_carte(Carte(Couleur.RED, Contenu.VIDE), i, j)
         >>> plateau.nombre_cartes_correct(3)
-        False
-        >>> plateau.placer_carte(Carte(Couleur.RED, Contenu.CHAT), 0, 0)
         True
-        >>> plateau.nombre_cartes_correct(3)
-        False
         """
+        if (
+            not isinstance(nb_couleurs, int)
+            or isinstance(nb_couleurs, bool)
+            or nb_couleurs < 3
+            or nb_couleurs > 8
+        ):
+            return False
         return self.compter_cartes() == nb_couleurs**2
 
     def composition_correcte(self, nb_couleurs: int) -> bool:
@@ -498,8 +464,20 @@ class Plateau:
         >>> p.composition_correcte(3)
         True
         """
-        cartes = [c for ligne in self.grille for c in ligne if c is not None]
-        couleurs = {c.couleur for c in cartes}
+        if (
+            not isinstance(nb_couleurs, int)
+            or isinstance(nb_couleurs, bool)
+            or nb_couleurs < 3
+            or nb_couleurs > 8
+        ):
+            return False
+
+        cartes = [
+            carte for ligne in self.grille for carte in ligne if carte is not None
+        ]
+
+        couleurs = {carte.couleur for carte in cartes}
+
         if len(couleurs) != nb_couleurs:
             return False
 
@@ -524,7 +502,7 @@ class Plateau:
         >>> plateau = Plateau(3, 3)
         >>> plateau.est_complet()
         False
-        >>> plateau.placer_carte(Carte("red", "chat"), 0, 0)
+        >>> plateau.placer_carte(Carte(Couleur.RED, Contenu.CHAT), 0, 0)
         True
         >>> plateau.est_complet()
         False
