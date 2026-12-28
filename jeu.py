@@ -488,7 +488,7 @@ def gerer_clic_gauche(ev):
     if gerer_clic_slots(x, y):
         return False
     if gerer_clic_sauvegarde(x, y):
-        return True 
+        return False
     if phase_du_jeu == "menu" and 400 <= x <= 600 and 600 <= y <= 650:
         phase_du_jeu = "choix_des_couleurs"
         efface_tout()
