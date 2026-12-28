@@ -33,6 +33,9 @@ slot_actuel= 1
 
 # Rafraîchit l'écran pendant la phase de construction du plateau.
 def redessine_preparation():
+    """Efface l'écran puis redessine la grille, 
+    la palette du bâtisseur et 
+    les boutons de préparation."""
     efface_tout()
     dessine_grille()
     dessine_palette()
@@ -41,25 +44,34 @@ def redessine_preparation():
 
 # Rafraîchit l'écran pendant la phase de recherche.
 def redessine_jeu():
+    """Efface l'écran puis redessine la grille,
+     la palette du chercheur et les jetons."""
     efface_tout()
     dessine_grille()
     dessine_palette_chercheur()
     dessine_jetons()
 
 def dessine_vies():
+    """Affiche le nombre de vies restantes à l'écran."""
+
     texte(150, 100, "vies:" + str(vies), ancrage="center", taille=15, couleur="black")
 
 def calcule_scores(gagne):
+    """Ajoute les points de la manche au chercheur en cas de victoire
+     ou au bâtisseur sinon."""
+
     if gagne:
         scores[1] = scores[1] + vies
     else:
         scores[0] = scores[0] + vies_initiales
 
 def dessine_scores():
+    """Affiche les scores actuels du bâtisseur et du chercheur."""
     for i in range(len(joueurs)):
         texte(850, 100 + i * 30, joueurs[i] + " : " + str(scores[i]), ancrage="center", taille=15, couleur="black")
 
 def dessine_palette():
+    """Affiche les cases de couleurs et d'animaux disponibles pour le bâtisseur."""
     x = 600
     y = 200
     options = [Contenu.VIDE, Contenu.CHAT, Contenu.SOURIS]
@@ -77,6 +89,11 @@ def dessine_palette():
                 image(x + taille // 2, y + taille // 2, image_carte[options[j]], ancrage="center")
 
 def dessine_grille():
+    """Dessine la grille du plateau, 
+        les animaux visibles et
+        les jetons posés sur les cartes."""
+
+
     t = taille_c()
     x_grille = 50
     y_grille = 200
@@ -106,6 +123,8 @@ def dessine_grille():
 # gere les clics la taille des cases
 #-----------------------------------------
 def taille_c():
+    """Renvoie 80 pixels si nb_couleurs dépasse 6, et 120 pixels sinon."""
+
     if nb_couleurs > 6:
         return 80
     return 120
@@ -113,6 +132,9 @@ def taille_c():
 # sauvgarder avec des slot
 #------------------------------------------
 def sauvegarder_partie(nom_fichier=None):
+    """Enregistre l'état de la partie et la grille
+         dans le fichier JSON du slot choisi."""
+
     if nom_fichier ==None:
         nom_fichier= f"slot_{slot_actuel}.json"
     grille_data = []
@@ -150,6 +172,8 @@ def sauvegarder_partie(nom_fichier=None):
 
 # Recharge l'état complet de la partie puis redessine l'écran de la phase actuelle.
 def charger_partie(nom_fichier= None):
+    """Charge l'état de la partie et la grille 
+        depuis un fichier JSON puis redessine l'écran."""
     global phase_du_jeu, vies, vies_initiales, scores, nb_couleurs, couleurs_choisies, trouvee, couleur_choisie, animal_choisi, jeton_choisi, mode_jeton, plateau
     if nom_fichier== None:
         nom_fichier = f"slot_{slot_actuel}.json"
@@ -201,6 +225,8 @@ def charger_partie(nom_fichier= None):
 
 
 def dessine_slots():
+    """Dessine les 10 boutons de slots en mettant en évidence
+     le slot actif """
     for i in range(1, nb_slots + 1):
         idx = i - 1
         ligne = idx // 5 #pour avoir soit la premiere ligne ou la deuxiemme 
@@ -215,6 +241,9 @@ def dessine_slots():
         texte(x1 + 37, y1 + 11, f"S{i}", ancrage="center", taille=9, couleur="black")
 
 def gerer_clic_slots(x, y):
+    """Sélectionne le slot cliqué,
+     met à jour son affichage et 
+     renvoie True si un slot est touché."""
     global slot_actuel
     for i in range(1, nb_slots + 1):
         idx = i - 1
@@ -234,6 +263,7 @@ def gerer_clic_slots(x, y):
 
 
 def dessine_palette_chercheur():
+    """Affiche les animaux que le chercheur peut sélectionner."""
     taille = 70
     X = 800
     Y = 200
@@ -246,6 +276,7 @@ def dessine_palette_chercheur():
             image(X + taille // 2, Y + taille // 2, image_carte[listes_des_animeaux[i]], ancrage="center")
 
 def dessine_jetons():
+    """Affiche les jetons que le chercheur peut sélectionner."""
     taille = 40
     x = 800
     y = 430
@@ -255,6 +286,10 @@ def dessine_jetons():
         cercle(x, y, 8, couleur="black", remplissage=jeton, epaisseur=ep)
 
 def dessine_menu():
+    """Affiche l'écran d'accueil, 
+        les commandes/règles et 
+        le bouton pour continuer."""
+
     efface_tout()
     texte(500, 100, "BIENVENUE DANS LE JEU DES ANIMAUX", ancrage="center", taille=30, couleur="black")
     texte(500, 200, "vous pouvez choisir la couleur comme suit :r=rouge  v=vert  b=bleu  j=jaune", ancrage="center", couleur="black", taille=15)
@@ -269,6 +304,10 @@ def dessine_menu():
     
 
 def menu_choix_couleurs():
+    """Affiche les couleurs sélectionnables 
+        ainsi que
+     les boutons CHOISIR et RANDOM."""
+
     efface_tout()
     texte(500, 100, "choisissez les couleurs des cartes ou random pour que le jeu choisisse automatiquement les couleurs", ancrage="center", taille=13, couleur="black")
     for i, coul in enumerate(listes_des_couleurs):
@@ -285,6 +324,11 @@ def menu_choix_couleurs():
     dessine_boutons_sauvegarde()
 
 def dessine_fin(gagne):
+    """Affiche le message de fin, 
+    les scores finaux et 
+    les boutons 
+    RECOMMENCER et QUITTER."""
+
     efface_tout()
     if gagne:
         texte(500, 150, "BRAVO, vous avez gagné !", ancrage="center", taille=20, couleur="green")
@@ -301,6 +345,10 @@ def dessine_fin(gagne):
     dessine_boutons_sauvegarde()
 
 def recommencer_jeu():
+    """Réinitialise le plateau, 
+    les vies et l'avancement pour relancer
+     la phase de préparation."""
+
     global plateau, vies, phase_du_jeu, trouvee, nb_couleurs, couleurs_choisies
     plateau = Plateau(nb_couleurs, nb_couleurs)
     vies = vies_initiales
@@ -309,17 +357,29 @@ def recommencer_jeu():
     redessine_preparation()
 
 def quitter_jeu():
+    """Ferme la fenêtre du jeu."""
+
     ferme_fenetre()
 
 def bouton_retourne_cartes():
+    """Dessine le bouton permettant de 
+    valider la préparation et 
+    démarrer la recherche."""
+
     rectangle(50, 150, 250, 200, couleur="black", remplissage="orange")
     texte(150, 175, "retourner ", ancrage="center", taille=15, couleur="black")
 
 def bouton_complete():
+    """Dessine le bouton permettant de 
+    remplir automatiquement les cases vides."""
+
     rectangle(260, 150, 460, 200, couleur="black", remplissage="orange")
     texte(370, 175, "completer", ancrage="center", couleur="black", taille=15)
 
 def dessine_boutons_sauvegarde():
+    """Affiche les boutons de sauvegarde 
+    et de chargement adaptés
+     à la phase du jeu."""
     if phase_du_jeu== "menu":
         return
     if phase_du_jeu != "choix_des_couleurs":
@@ -329,7 +389,10 @@ def dessine_boutons_sauvegarde():
     texte(920, 37, "CHARGER", ancrage="center", taille=11, couleur="black")
     dessine_slots()
 
-def gerer_clic_sauvegarde(x, y): 
+def gerer_clic_sauvegarde(x, y):
+    """Traite les clics sur SAUVEGARDER et CHARGER 
+    selon la phase du jeu et le slot actif.""" 
+
     if phase_du_jeu== "menu":
         return False
 
@@ -350,6 +413,9 @@ def gerer_clic_sauvegarde(x, y):
     return False
 
 def valider_preparation():
+    """Lance la phase de jeu si la grille est prête, 
+    sinon affiche un message d'alerte."""
+
     global phase_du_jeu, animal_choisi, trouvee, nb_couleurs
     if plateau.est_pret(nb_couleurs):
         phase_du_jeu = "en cours de jeu...."
@@ -366,8 +432,13 @@ def valider_preparation():
         redessine_jeu()
     else:
         texte(500, 140, "Complète d'abord toutes les cases de la grille !", ancrage="center", taille=16, couleur="red")
+# celle la parce que je suis tres gentille 
 
 def cause_erreur(ligne, colonne, animal):
+    """Renvoie un message indiquant si 
+    l'animal est déjà présent 
+    sur la ligne ou la colonne."""
+
     if animal not in (Contenu.CHAT, Contenu.SOURIS):
         return
     if animal == Contenu.CHAT:
@@ -394,6 +465,8 @@ def cause_erreur(ligne, colonne, animal):
 
 # Remplit automatiquement les cases vides restantes avec des cartes sans animal.
 def complete():
+    """Remplit les cases vides de la grille
+     avec des cartes vides de couleur aléatoire."""
     if not couleurs_choisies:
         return
     for ligne in range(nb_couleurs):
@@ -405,13 +478,17 @@ def complete():
 
 # Route le clic gauche selon la phase du jeu et les coordonnées cliquées.
 def gerer_clic_gauche(ev):
+    """Gère les actions du clic gauche selon
+     la phase du jeu et 
+     la zone cliquée."""
+
     global couleur_choisie, animal_choisi, jeton_choisi, phase_du_jeu, nb_couleurs, plateau, couleurs_choisies, mode_jeton, trouvee, vies
     x = abscisse(ev)
     y = ordonnee(ev)
     if gerer_clic_slots(x, y):
         return False
     if gerer_clic_sauvegarde(x, y):
-        pass
+        return True 
     if phase_du_jeu == "menu" and 400 <= x <= 600 and 600 <= y <= 650:
         phase_du_jeu = "choix_des_couleurs"
         efface_tout()
@@ -532,6 +609,8 @@ def gerer_clic_gauche(ev):
 
 # Gère le clic droit pour poser/retirer un jeton en jeu ou retirer une carte en préparation.
 def gerer_clic_droit(ev):
+    """Pose ou retire un jeton en cours de jeu,
+     ou retire une carte en préparation."""
     x = abscisse(ev)
     y = ordonnee(ev)
     colonne = (x - 50) // taille_c()
