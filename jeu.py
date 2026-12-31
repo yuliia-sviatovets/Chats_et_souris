@@ -480,7 +480,9 @@ def complete():
 def gerer_clic_gauche(ev):
     """Gère les actions du clic gauche selon
      la phase du jeu et 
-     la zone cliquée."""
+     la zone cliquée elle gere aussi 
+     le retournement des cartes si elle est trouvée 
+     et aussi gere les vies des chercheurs ."""
 
     global couleur_choisie, animal_choisi, jeton_choisi, phase_du_jeu, nb_couleurs, plateau, couleurs_choisies, mode_jeton, trouvee, vies
     x = abscisse(ev)

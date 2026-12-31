@@ -1,66 +1,79 @@
 {
-  "phase_du_jeu": "fin",
-  "vies": 0,
+  "phase_du_jeu": "preparation....",
+  "vies": 5,
   "vies_initiales": 5,
   "scores": [
-    5,
-    4
+    0,
+    0
   ],
-  "nb_couleurs": 3,
+  "nb_couleurs": 5,
   "couleurs_choisies": [
     "red",
-    "green",
-    "blue"
+    "yellow",
+    "purple",
+    "blue",
+    "orange"
   ],
-  "trouvee": 3,
-  "couleur_choisie": "green",
-  "animal_choisi": "chat",
+  "trouvee": 0,
+  "couleur_choisie": "blue",
+  "animal_choisi": "souris",
   "jeton_choisi": "green",
   "mode_jeton": false,
   "grille": [
     [
+      null,
+      null,
       {
         "couleur": "red",
-        "contenu": "vide",
+        "contenu": "souris",
         "retournee": false,
         "jetons": []
       },
-      {
-        "couleur": "blue",
-        "contenu": "souris",
-        "retournee": true,
-        "jetons": []
-      },
+      null,
       {
         "couleur": "red",
         "contenu": "chat",
-        "retournee": true,
+        "retournee": false,
         "jetons": []
       }
     ],
     [
+      null,
+      null,
+      null,
       {
-        "couleur": "green",
+        "couleur": "yellow",
         "contenu": "chat",
-        "retournee": true,
-        "jetons": []
-      },
-      {
-        "couleur": "green",
-        "contenu": "vide",
         "retournee": false,
         "jetons": []
       },
       {
-        "couleur": "green",
+        "couleur": "orange",
         "contenu": "souris",
         "retournee": false,
         "jetons": []
       }
     ],
     [
+      null,
+      null,
       {
-        "couleur": "red",
+        "couleur": "purple",
+        "contenu": "chat",
+        "retournee": false,
+        "jetons": []
+      },
+      {
+        "couleur": "blue",
+        "contenu": "souris",
+        "retournee": false,
+        "jetons": []
+      },
+      null
+    ],
+    [
+      {
+        "couleur": "yellow",
         "contenu": "souris",
         "retournee": false,
         "jetons": []
@@ -71,12 +84,26 @@
         "retournee": false,
         "jetons": []
       },
+      null,
+      null,
+      null
+    ],
+    [
       {
-        "couleur": "blue",
-        "contenu": "vide",
+        "couleur": "orange",
+        "contenu": "chat",
         "retournee": false,
         "jetons": []
-      }
+      },
+      {
+        "couleur": "purple",
+        "contenu": "souris",
+        "retournee": false,
+        "jetons": []
+      },
+      null,
+      null,
+      null
     ]
   ]
 }
