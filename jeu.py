@@ -427,7 +427,7 @@ def valider_preparation():
                     carte = plateau.obtenir_carte(l, c)
                     if not fait and carte is not None and carte.contenu == a:
                         carte.retourner()
-                        trouvee += 1
+                        trouvee += 1 # pour que les deux indices soit compter 
                         fait = True
         redessine_jeu()
     else:
@@ -581,10 +581,10 @@ def gerer_clic_gauche(ev):
                                 carte_choisie.ajouter_jetons(jeton_choisi)
                             redessine_jeu()
                         elif not carte_choisie.retournee and animal_choisi != Contenu.VIDE:
-                            juste = carte_choisie.contenu == animal_choisi
+                            juste = carte_choisie.contenu == animal_choisi #donne un boleen soit true soit false 
                             if juste and animal_choisi != Contenu.VIDE:
                                 trouvee += 1
-                                carte_choisie.retourner()
+                                carte_choisie.retourner()# retourne la carte si sont contenu est trouver 
                             if not juste:
                                 vies -= 1
                             if vies == 0:
