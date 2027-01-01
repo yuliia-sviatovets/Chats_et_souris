@@ -306,9 +306,10 @@ class Plateau:
         if carte is None:
             return False
 
-        if not isinstance(carte, Carte):
+        if not isinstance(carte.couleur, Couleur):
             return False
-        if carte.couleur not in Couleur or carte.contenu not in Contenu:
+
+        if not isinstance(carte.contenu, Contenu):
             return False
 
         for i in range(self.nb_lignes):
